@@ -1,6 +1,6 @@
 # Matriz de trazabilidad del MVP
 
-**Versión:** 1.4
+**Versión:** 1.5
 
 **Fecha:** 2026-11-29
 
@@ -90,6 +90,7 @@ integrada y ejecutada.
 | Extensión V1 reportes | HU-V1-01; RNF-001 a RNF-005, RNF-009, RNF-010 | Carga por responsable, distribuciones y CSV mínimo autorizado y auditado | PR #103; issue #87; 37 unitarias, 7 PostgreSQL y 16 Playwright en la regresión posterior | Integrado; posterior al MVP y sin agregar porcentaje |
 | Extensión V1 anexo de datos | CU-009; RNF-001 a RNF-005, RNF-009 | Generación al crear cliente, nueva versión desde edición, folio, impresión, estado físico, aislamiento y auditoría | PR #127; issue #126; 46 pruebas rápidas, 7 PostgreSQL y 19 Playwright | Integrado; posterior al MVP y sin agregar porcentaje |
 | Consolidación v0.6.0 | RF-001 a RF-012; RNF-001 a RNF-010; CU-009 | Regresión completa, documentación reproducible y corrección normativa | Issue #131; `ACCEPTANCE_v0.6.0.md` | Pre-release académico; #86 mantiene pendiente la aceptación externa |
+| Endurecimiento v0.7.0 | RF-001, RF-006, RF-010, RF-012; RNF-001, RNF-002, RNF-004, RNF-006 | Roles canónicos con rechazo por defecto, identificador global y aislamiento de dos estudios ficticios | Issue #137; 59 rápidas, 9 PostgreSQL y 20 Playwright | Verificado técnicamente; no habilita datos reales |
 | Validación del corte v0.5.0 | RF-001 a RF-011; RNF-001 a RNF-010 | Base nueva, regresión completa, build y capturas con datos ficticios | Issue #86; `ACCEPTANCE_v0.5.0.md`; evidencia visual anonimizada | Validación técnica completa; aceptación de los socios pendiente |
 | Ocho pantallas de Stitch implementadas | HU-01 a HU-08; RNF-004, RNF-007, RNF-008 | Ocho rutas, navegación, revisión visual de escritorio y móvil, build y prueba estructural | #72 | Evidencia visual implementada; no suma porcentaje funcional sin persistencia y aceptación |
 | Flujos temporales de las ocho pantallas | HU-01 a HU-08; RNF-007 a RNF-010 | 16 pruebas unitarias y 7 Playwright: validaciones, creación y edición en memoria, filtros, modales accesibles y tres viewports | PR #75, issue #74 | Evidencia temporal integrada; mantiene 0 % funcional aceptado sin persistencia, autorización y aceptación |

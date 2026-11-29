@@ -88,7 +88,7 @@ model User {
   studyId                String              @map("study_id") @db.Uuid
   roleId                 String              @map("role_id") @db.Uuid
   displayName            String              @map("display_name")
-  accessIdentifier       String              @map("access_identifier")
+  accessIdentifier       String              @unique @map("access_identifier")
   status                 UserStatus          @default(ACTIVE)
   createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)

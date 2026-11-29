@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./icons";
 import { getServerActor, isDemoProfileSwitcherEnabled, logoutAction, switchDemoProfileAction } from "@/infrastructure/auth/server-actor";
+import { INTERNAL_ROLE, isLawyerRole, isPartnerRole } from "@/modules/access/internal-role";
 
 export async function AppShell({ active, children }: { active: "cases" | "clients" | "reports" | "users"; children: ReactNode }) {
   const actor = await getServerActor();
@@ -17,7 +18,7 @@ export async function AppShell({ active, children }: { active: "cases" | "client
           <Link className={`nav-item ${active === "cases" ? "nav-item-active" : ""}`} href="/casos"><Icon name="folder" /> Casos</Link>
           <Link className={`nav-item ${active === "clients" ? "nav-item-active" : ""}`} href="/clientes"><Icon name="clients" /> Clientes</Link>
           <Link className={`nav-item ${active === "reports" ? "nav-item-active" : ""}`} href="/reportes"><Icon name="chart" /> Reportes</Link>
-          {actor.role === "Socio" && <Link className={`nav-item ${active === "users" ? "nav-item-active" : ""}`} href="/usuarios"><Icon name="clients" /> Usuarios</Link>}
+          {isPartnerRole(actor.role) && <Link className={`nav-item ${active === "users" ? "nav-item-active" : ""}`} href="/usuarios"><Icon name="clients" /> Usuarios</Link>}
         </nav>
         <form action={logoutAction}><button className="logout" type="submit"><Icon name="logout" /> Cerrar sesión</button></form>
       </aside>
@@ -29,12 +30,12 @@ export async function AppShell({ active, children }: { active: "cases" | "client
               <form className="demo-profile-switcher" action={switchDemoProfileAction}>
                 <input type="hidden" name="returnTo" value={returnTo} />
                 <label htmlFor="demo-role">Perfil demo</label>
-                <select key={actor.id} id="demo-role" name="role" defaultValue={actor.role === "Abogado" ? (actor.displayName.endsWith("B") ? "Abogado B" : "Abogado A") : actor.role} aria-describedby="demo-profile-note">
-                  <option>Socio</option>
+                <select key={actor.id} id="demo-role" name="role" defaultValue={isLawyerRole(actor.role) ? (actor.displayName.endsWith("B") ? "Abogado B" : "Abogado A") : actor.role} aria-describedby="demo-profile-note">
+                  <option>{INTERNAL_ROLE.PARTNER}</option>
                   <option>Abogado A</option>
                   <option>Abogado B</option>
-                  <option>Asistente</option>
-                  <option>Procurador</option>
+                  <option>{INTERNAL_ROLE.ASSISTANT}</option>
+                  <option>{INTERNAL_ROLE.PROCURATOR}</option>
                 </select>
                 <button type="submit">Cambiar</button>
                 <span id="demo-profile-note" className="sr-only">Función exclusiva del entorno de demostración</span>

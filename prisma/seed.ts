@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { CatalogType, PrismaClient } from "../src/generated/prisma/client.ts";
+import { INTERNAL_ROLE } from "../src/modules/access/internal-role.ts";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -21,19 +22,38 @@ const ids = {
   roleAssistantA: "10000000-0000-4000-8000-000000000103",
   roleProcuratorA: "10000000-0000-4000-8000-000000000104",
   rolePartnerB: "20000000-0000-4000-8000-000000000101",
+  roleLawyerB: "20000000-0000-4000-8000-000000000102",
+  roleAssistantB: "20000000-0000-4000-8000-000000000103",
   partnerA: "10000000-0000-4000-8000-000000000201",
   lawyerA: "10000000-0000-4000-8000-000000000202",
   lawyerA2: "10000000-0000-4000-8000-000000000205",
   assistantA: "10000000-0000-4000-8000-000000000203",
   procuratorA: "10000000-0000-4000-8000-000000000204",
   partnerB: "20000000-0000-4000-8000-000000000201",
+  lawyerB: "20000000-0000-4000-8000-000000000202",
+  assistantB: "20000000-0000-4000-8000-000000000203",
   clientA: "10000000-0000-4000-8000-000000000301",
   clientA2: "10000000-0000-4000-8000-000000000302",
   clientB: "20000000-0000-4000-8000-000000000301",
+  clientB2: "20000000-0000-4000-8000-000000000302",
+  clientB3: "20000000-0000-4000-8000-000000000303",
+  clientB4: "20000000-0000-4000-8000-000000000304",
+  clientB5: "20000000-0000-4000-8000-000000000305",
   caseA: "10000000-0000-4000-8000-000000000401",
   caseA2: "10000000-0000-4000-8000-000000000402",
   participationA: "10000000-0000-4000-8000-000000000501",
   participationA2: "10000000-0000-4000-8000-000000000502",
+  caseB: "20000000-0000-4000-8000-000000000401",
+  caseB2: "20000000-0000-4000-8000-000000000402",
+  caseB3: "20000000-0000-4000-8000-000000000403",
+  caseB4: "20000000-0000-4000-8000-000000000404",
+  caseB5: "20000000-0000-4000-8000-000000000405",
+  participationB: "20000000-0000-4000-8000-000000000501",
+  participationB2: "20000000-0000-4000-8000-000000000502",
+  participationB3: "20000000-0000-4000-8000-000000000503",
+  participationB4: "20000000-0000-4000-8000-000000000504",
+  participationB5: "20000000-0000-4000-8000-000000000505",
+  participationBSupport: "20000000-0000-4000-8000-000000000506",
   relevantDateA: "10000000-0000-4000-8000-000000000601",
   laborDataA: "10000000-0000-4000-8000-000000000701",
 };
@@ -107,21 +127,23 @@ async function main() {
 
   await prisma.role.upsert({
     where: { id: ids.rolePartnerA },
-    update: { name: "Socio", active: true },
-    create: { id: ids.rolePartnerA, studyId: ids.studyA, name: "Socio" },
+    update: { name: INTERNAL_ROLE.PARTNER, active: true },
+    create: { id: ids.rolePartnerA, studyId: ids.studyA, name: INTERNAL_ROLE.PARTNER },
   });
-  await prisma.role.upsert({ where: { id: ids.roleAssistantA }, update: { name: "Asistente", active: true }, create: { id: ids.roleAssistantA, studyId: ids.studyA, name: "Asistente" } });
-  await prisma.role.upsert({ where: { id: ids.roleProcuratorA }, update: { name: "Procurador", active: true }, create: { id: ids.roleProcuratorA, studyId: ids.studyA, name: "Procurador" } });
+  await prisma.role.upsert({ where: { id: ids.roleAssistantA }, update: { name: INTERNAL_ROLE.ASSISTANT, active: true }, create: { id: ids.roleAssistantA, studyId: ids.studyA, name: INTERNAL_ROLE.ASSISTANT } });
+  await prisma.role.upsert({ where: { id: ids.roleProcuratorA }, update: { name: INTERNAL_ROLE.PROCURATOR, active: true }, create: { id: ids.roleProcuratorA, studyId: ids.studyA, name: INTERNAL_ROLE.PROCURATOR } });
   await prisma.role.upsert({
     where: { id: ids.roleLawyerA },
-    update: { name: "Abogado", active: true },
-    create: { id: ids.roleLawyerA, studyId: ids.studyA, name: "Abogado" },
+    update: { name: INTERNAL_ROLE.LAWYER, active: true },
+    create: { id: ids.roleLawyerA, studyId: ids.studyA, name: INTERNAL_ROLE.LAWYER },
   });
   await prisma.role.upsert({
     where: { id: ids.rolePartnerB },
-    update: { name: "Socio", active: true },
-    create: { id: ids.rolePartnerB, studyId: ids.studyB, name: "Socio" },
+    update: { name: INTERNAL_ROLE.PARTNER, active: true },
+    create: { id: ids.rolePartnerB, studyId: ids.studyB, name: INTERNAL_ROLE.PARTNER },
   });
+  await prisma.role.upsert({ where: { id: ids.roleLawyerB }, update: { name: INTERNAL_ROLE.LAWYER, active: true }, create: { id: ids.roleLawyerB, studyId: ids.studyB, name: INTERNAL_ROLE.LAWYER } });
+  await prisma.role.upsert({ where: { id: ids.roleAssistantB }, update: { name: INTERNAL_ROLE.ASSISTANT, active: true }, create: { id: ids.roleAssistantB, studyId: ids.studyB, name: INTERNAL_ROLE.ASSISTANT } });
 
   await prisma.user.upsert({
     where: { id: ids.partnerA },
@@ -169,6 +191,28 @@ async function main() {
       accessIdentifier: "socio-b@example.test",
     },
   });
+  await prisma.user.upsert({
+    where: { id: ids.lawyerB },
+    update: { displayName: "Abogado Ficticio Estudio B", status: "ACTIVE" },
+    create: {
+      id: ids.lawyerB,
+      studyId: ids.studyB,
+      roleId: ids.roleLawyerB,
+      displayName: "Abogado Ficticio Estudio B",
+      accessIdentifier: "abogado-estudio-b@example.test",
+    },
+  });
+  await prisma.user.upsert({
+    where: { id: ids.assistantB },
+    update: { displayName: "Asistente Ficticio Estudio B", status: "ACTIVE" },
+    create: {
+      id: ids.assistantB,
+      studyId: ids.studyB,
+      roleId: ids.roleAssistantB,
+      displayName: "Asistente Ficticio Estudio B",
+      accessIdentifier: "asistente-estudio-b@example.test",
+    },
+  });
 
   await prisma.client.upsert({
     where: { id: ids.clientA },
@@ -198,17 +242,30 @@ async function main() {
   });
   await prisma.client.upsert({
     where: { id: ids.clientB },
-    update: { displayName: "Cliente Ficticio 02", rutNormalized: "222222222" },
+    update: { displayName: "Cliente Ficticio B — Aurora", rutNormalized: "222222222" },
     create: {
       id: ids.clientB,
       studyId: ids.studyB,
-      displayName: "Cliente Ficticio 02",
+      displayName: "Cliente Ficticio B — Aurora",
       rutNormalized: "222222222",
       phone: "+56900000002",
       email: "cliente02@example.test",
-      originMatter: "Consulta ficticia",
+      originMatter: "Despido ficticio — Estudio B",
     },
   });
+  const clientsB = [
+    { id: ids.clientB2, name: "Cliente Ficticio B — Boreal", rut: "444444444", phone: "+56900000044", email: "boreal@example.test", origin: "Tutela laboral ficticia — Estudio B" },
+    { id: ids.clientB3, name: "Cliente Ficticio B — Cobalto", rut: "555555555", phone: "+56900000055", email: "cobalto@example.test", origin: "Cobranza laboral ficticia — Estudio B" },
+    { id: ids.clientB4, name: "Cliente Ficticio B — Delta", rut: "666666666", phone: "+56900000066", email: "delta@example.test", origin: "Práctica antisindical ficticia — Estudio B" },
+    { id: ids.clientB5, name: "Cliente Ficticio B — Faro", rut: "777777777", phone: "+56900000077", email: "faro@example.test", origin: "Gestión colectiva ficticia — Estudio B" },
+  ];
+  for (const client of clientsB) {
+    await prisma.client.upsert({
+      where: { id: client.id },
+      update: { displayName: client.name, rutNormalized: client.rut, phone: client.phone, email: client.email, originMatter: client.origin },
+      create: { id: client.id, studyId: ids.studyB, displayName: client.name, rutNormalized: client.rut, phone: client.phone, email: client.email, originMatter: client.origin },
+    });
+  }
 
   const catalogsA = await prisma.catalogValue.findMany({
     where: { studyId: ids.studyA },
@@ -218,6 +275,16 @@ async function main() {
       (item) => item.type === type && item.code === code,
     );
     if (!result) throw new Error(`Catálogo ficticio ausente: ${type}/${code}`);
+    return result.id;
+  };
+  const catalogsB = await prisma.catalogValue.findMany({
+    where: { studyId: ids.studyB },
+  });
+  const valueB = (type: CatalogType, code: string) => {
+    const result = catalogsB.find(
+      (item) => item.type === type && item.code === code,
+    );
+    if (!result) throw new Error(`Catálogo ficticio B ausente: ${type}/${code}`);
     return result.id;
   };
 
@@ -311,6 +378,60 @@ async function main() {
       title: "Referencia manual ficticia",
       occursAt: new Date("2026-12-01T12:00:00.000Z"),
       source: "Ingreso manual ficticio",
+    },
+  });
+
+  const casesB = [
+    { id: ids.caseB, participationId: ids.participationB, clientId: ids.clientB, code: "CASO-B-AURORA-001", title: "Despido Aurora — Estudio B", matter: "DISMISSAL", nature: "INDIVIDUAL", stage: "INTAKE" },
+    { id: ids.caseB2, participationId: ids.participationB2, clientId: ids.clientB2, code: "CASO-B-BOREAL-002", title: "Tutela Boreal — Estudio B", matter: "GUARDIANSHIP", nature: "INDIVIDUAL", stage: "CLASSIFICATION" },
+    { id: ids.caseB3, participationId: ids.participationB3, clientId: ids.clientB3, code: "CASO-B-COBALTO-003", title: "Cobranza Cobalto — Estudio B", matter: "COLLECTION", nature: "INDIVIDUAL", stage: "DRAFTING" },
+    { id: ids.caseB4, participationId: ids.participationB4, clientId: ids.clientB4, code: "CASO-B-DELTA-004", title: "Práctica antisindical Delta — Estudio B", matter: "ANTI_UNION", nature: "COLLECTIVE", stage: "JUDICIAL_FOLLOW_UP" },
+    { id: ids.caseB5, participationId: ids.participationB5, clientId: ids.clientB5, code: "CASO-B-FARO-005", title: "Gestión colectiva Faro — Estudio B", matter: "COLLECTIVE", nature: "COLLECTIVE", stage: "TRIAL_OR_SETTLEMENT" },
+  ] as const;
+  for (const legalCase of casesB) {
+    await prisma.legalCase.upsert({
+      where: { id: legalCase.id },
+      update: { internalCode: legalCase.code, title: legalCase.title, matterId: valueB(CatalogType.MATTER, legalCase.matter), natureId: valueB(CatalogType.CASE_NATURE, legalCase.nature), stageId: valueB(CatalogType.STAGE, legalCase.stage) },
+      create: {
+        id: legalCase.id,
+        studyId: ids.studyB,
+        clientId: legalCase.clientId,
+        matterId: valueB(CatalogType.MATTER, legalCase.matter),
+        natureId: valueB(CatalogType.CASE_NATURE, legalCase.nature),
+        statusId: valueB(CatalogType.CASE_STATUS, "ENTERED"),
+        stageId: valueB(CatalogType.STAGE, legalCase.stage),
+        internalCode: legalCase.code,
+        title: legalCase.title,
+        lifecycleStatus: "ACTIVE",
+      },
+    });
+    await prisma.caseParticipation.upsert({
+      where: { id: legalCase.participationId },
+      update: { endedAt: null, primary: true, participantId: ids.lawyerB },
+      create: {
+        id: legalCase.participationId,
+        studyId: ids.studyB,
+        caseId: legalCase.id,
+        participantId: ids.lawyerB,
+        roleId: valueB(CatalogType.PARTICIPATION_ROLE, "PRIMARY"),
+        assignedById: ids.partnerB,
+        primary: true,
+        reason: "Asignación ficticia para demostración del Estudio B",
+      },
+    });
+  }
+  await prisma.caseParticipation.upsert({
+    where: { id: ids.participationBSupport },
+    update: { endedAt: null, primary: false, participantId: ids.assistantB },
+    create: {
+      id: ids.participationBSupport,
+      studyId: ids.studyB,
+      caseId: ids.caseB5,
+      participantId: ids.assistantB,
+      roleId: valueB(CatalogType.PARTICIPATION_ROLE, "SUPPORT"),
+      assignedById: ids.partnerB,
+      primary: false,
+      reason: "Apoyo ficticio para demostración del Estudio B",
     },
   });
 }

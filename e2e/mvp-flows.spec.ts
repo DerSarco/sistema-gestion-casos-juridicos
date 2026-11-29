@@ -17,7 +17,8 @@ async function login(
 test.beforeEach(async ({ page }, testInfo) => {
   if (
     testInfo.title.startsWith("AUTH-") ||
-    testInfo.title.startsWith("MVP-01")
+    testInfo.title.startsWith("MVP-01") ||
+    testInfo.title.startsWith("TENANT-")
   )
     return;
   await login(page);
@@ -92,6 +93,49 @@ test("AUTH-05 permite al Socio crear y desactivar usuarios internos", async ({ p
   await expect(row).toContainText("Activo");
   await row.getByRole("button", { name: "Desactivar" }).click();
   await expect(row).toContainText("Inactivo");
+});
+
+test("TENANT-01 aísla clientes, casos, usuarios y reportes del segundo estudio", async ({ page }) => {
+  await login(page, "socio-b@example.test");
+  await expect(page.locator(".topbar")).toContainText("Socio Ficticio B · Socio");
+
+  for (const code of [
+    "CASO-B-AURORA-001",
+    "CASO-B-BOREAL-002",
+    "CASO-B-COBALTO-003",
+    "CASO-B-DELTA-004",
+    "CASO-B-FARO-005",
+  ]) {
+    await expect(page.getByText(code, { exact: true })).toBeVisible();
+  }
+  await expect(page.getByText("CASO-FICTICIO-001", { exact: true })).toHaveCount(0);
+  await page.goto("/casos/CASO-FICTICIO-001");
+  await expect(page.getByText("Caso no disponible")).toBeVisible();
+
+  await page.goto("/clientes");
+  await expect(page.getByText("Cliente Ficticio B — Aurora", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cliente Ficticio B — Faro", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cliente Ficticio 01", { exact: true })).toHaveCount(0);
+
+  await page.goto("/usuarios");
+  await expect(page.getByText("socio-b@example.test", { exact: true })).toBeVisible();
+  await expect(page.getByText("abogado-estudio-b@example.test", { exact: true })).toBeVisible();
+  await expect(page.getByText("asistente-estudio-b@example.test", { exact: true })).toBeVisible();
+  await expect(page.getByText("socio-a@example.test", { exact: true })).toHaveCount(0);
+
+  await page.goto("/reportes");
+  const response = await page.request.post("/reportes/exportar");
+  expect(response.status()).toBe(200);
+  const csv = await response.text();
+  expect(csv).toContain("CASO-B-AURORA-001");
+  expect(csv).toContain("CASO-B-FARO-005");
+  expect(csv).not.toContain("CASO-FICTICIO-001");
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await login(page, "abogado-estudio-b@example.test");
+  await expect(page.getByText("CASO-B-AURORA-001", { exact: true })).toBeVisible();
+  await expect(page.getByText("CASO-B-FARO-005", { exact: true })).toBeVisible();
+  await expect(page.getByText("CASO-FICTICIO-001", { exact: true })).toHaveCount(0);
 });
 
 for (const account of [

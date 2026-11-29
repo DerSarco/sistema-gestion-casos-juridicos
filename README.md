@@ -30,9 +30,10 @@ Este repositorio concentra:
 - [Matriz de trazabilidad](docs/TRACEABILITY.md)
 - [Reportes y exportaciones autorizadas de la versión 1](docs/V1_REPORTS.md)
 - [Anexo imprimible de información y autorización](docs/V1_DATA_AUTHORIZATION.md)
-- [Evidencia técnica v0.6.0](docs/ACCEPTANCE_v0.6.0.md)
-- [Notas del pre-release v0.6.0](docs/RELEASE_NOTES_v0.6.0.md)
+- [Evidencia técnica v0.7.0](docs/ACCEPTANCE_v0.7.0.md)
+- [Notas del pre-release v0.7.0](docs/RELEASE_NOTES_v0.7.0.md)
 - [Historial y auditoría de versiones](docs/VERSION_HISTORY.md)
+- [Seguridad de roles y aislamiento por estudio](docs/SECURITY_TENANT_ROLES.md)
 - [Despliegue académico en Vercel](docs/VERCEL_DEPLOYMENT.md)
 - [Planificación del MVP](docs/planning/README.md)
 - [Capturas verificadas del prototipo Stitch](docs/mockups/stitch/README.md)
@@ -100,12 +101,19 @@ almacena credenciales judiciales ni calcula plazos jurídicos de forma definitiv
 
 ## Estado
 
-El pre-release académico `v0.6.0` incorpora persistencia PostgreSQL, clientes,
+El pre-release académico `v0.7.0` incorpora persistencia PostgreSQL, clientes,
 casos, distribución, etapas, fechas, historial y acceso interno con los perfiles
 Socio, Abogado, Asistente y Procurador. También incluye reportes internos
 mínimos, administración de usuarios por Socio y el anexo imprimible de
-información y autorización. La regresión vigente comprende 46 pruebas rápidas,
-7 pruebas PostgreSQL y 19 escenarios Playwright.
+información y autorización. La regresión vigente comprende 59 pruebas rápidas,
+9 pruebas PostgreSQL y 20 escenarios Playwright. Dos estudios completamente
+ficticios permiten demostrar el aislamiento sin utilizar información real; la
+contraseña continúa definida solo mediante `DEMO_LOGIN_PASSWORD` fuera del
+repositorio.
+
+El Estudio Ficticio B incluye cinco casos de materias y etapas distintas, un
+Socio, un Abogado y un Asistente propios para demostrar aislamiento y permisos
+sin utilizar información real.
 
 La publicación es una **preproducción académica**. El issue #86 conserva abierta
 la aceptación externa y no deben utilizarse datos reales hasta aprobar las
