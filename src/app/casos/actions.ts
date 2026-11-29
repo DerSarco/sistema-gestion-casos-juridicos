@@ -14,6 +14,7 @@ import {
   type CaseValidationErrors,
   type PersistentCaseInput,
 } from "@/modules/cases/domain/persistent-case";
+import { isPartnerRole } from "@/modules/access/internal-role";
 
 export type CaseFormState = {
   status: "idle" | "invalid" | "error";
@@ -63,7 +64,7 @@ export async function saveCaseAction(
         message: "El caso no está disponible.",
         values: input,
       };
-    if (actor.role !== "Socio") {
+    if (!isPartnerRole(actor.role)) {
       const unchanged = current && current.responsibleId === input.responsibleId && current.participants.map((item) => item.id).sort().join(",") === [...input.participantIds].sort().join(",");
       if (!current) requireSelfAssignment(actor, input.responsibleId, input.participantIds);
       if (current && !unchanged)

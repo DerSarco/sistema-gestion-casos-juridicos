@@ -39,9 +39,9 @@ test("las migraciones y el seed idempotente crean solo datos ficticios", async (
 
   assert.deepEqual(counts.rows[0], {
     studies: 2,
-    clients: 3,
-    cases: 2,
-    participations: 2,
+    clients: 7,
+    cases: 7,
+    participations: 8,
   });
 
   const clients = await pool.query<{
@@ -55,6 +55,67 @@ test("las migraciones y el seed idempotente crean solo datos ficticios", async (
     assert.match(client.rut_normalized, /^\d{9}$/);
     assert.match(client.email, /@example\.test$/);
   }
+});
+
+test("cada estudio conserva usuarios, clientes y casos ficticios separados", async () => {
+  const result = await pool.query<{
+    study_id: string;
+    users: number;
+    clients: number;
+    cases: number;
+  }>(`
+    SELECT s.id AS study_id,
+      (SELECT count(*)::int FROM users u WHERE u.study_id = s.id) AS users,
+      (SELECT count(*)::int FROM clients c WHERE c.study_id = s.id) AS clients,
+      (SELECT count(*)::int FROM legal_cases lc WHERE lc.study_id = s.id) AS cases
+    FROM studies s
+    ORDER BY s.id
+  `);
+
+  assert.deepEqual(result.rows, [
+    {
+      study_id: "10000000-0000-4000-8000-000000000001",
+      users: 5,
+      clients: 2,
+      cases: 2,
+    },
+    {
+      study_id: "20000000-0000-4000-8000-000000000001",
+      users: 3,
+      clients: 5,
+      cases: 5,
+    },
+  ]);
+});
+
+test("la persistencia rechaza roles desconocidos e identificadores ambiguos", async () => {
+  await expectDatabaseError(
+    `
+      INSERT INTO roles (id, study_id, name, active, created_at, updated_at)
+      VALUES (
+        '30000000-0000-4000-8000-000000000101',
+        '10000000-0000-4000-8000-000000000001',
+        'Administrador', true, now(), now()
+      )
+    `,
+    "23514",
+  );
+
+  await expectDatabaseError(
+    `
+      INSERT INTO users (
+        id, study_id, role_id, display_name, access_identifier, status,
+        created_at, updated_at
+      ) VALUES (
+        '30000000-0000-4000-8000-000000000201',
+        '20000000-0000-4000-8000-000000000001',
+        '20000000-0000-4000-8000-000000000101',
+        'Usuario Ficticio Duplicado', 'socio-a@example.test', 'ACTIVE',
+        now(), now()
+      )
+    `,
+    "23505",
+  );
 });
 
 test("las relaciones compuestas impiden cruzar estudios", async () => {
@@ -80,7 +141,7 @@ test("las relaciones compuestas impiden cruzar estudios", async () => {
   const result = await pool.query<{ count: number }>(
     "SELECT count(*)::int AS count FROM legal_cases",
   );
-  assert.equal(result.rows[0]?.count, 2);
+  assert.equal(result.rows[0]?.count, 7);
 });
 
 test("solo permite un responsable principal vigente por caso", async () => {

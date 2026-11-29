@@ -7,6 +7,7 @@ import type {
   ReportSummary,
   WorkloadRow,
 } from "@/modules/reports/domain/report";
+import { isLawyerRole, type InternalRoleName } from "@/modules/access/internal-role";
 
 type Database = Pick<PrismaClient, "legalCase" | "auditEvent">;
 
@@ -56,14 +57,14 @@ export class PrismaReportRepository {
   constructor(
     private readonly database: Database,
     private readonly studyId: string,
-    private readonly viewer?: { id: string; role: string },
+    private readonly viewer?: { id: string; role: InternalRoleName },
   ) {}
 
   async findScopedCases() {
     return this.database.legalCase.findMany({
       where: {
         studyId: this.studyId,
-        ...(this.viewer?.role === "Abogado"
+        ...(this.viewer && isLawyerRole(this.viewer.role)
           ? { participations: { some: { participantId: this.viewer.id, endedAt: null } } }
           : {}),
       },
@@ -157,6 +158,6 @@ export class PrismaReportRepository {
   }
 }
 
-export function createPrismaReportRepository(studyId: string, viewer?: { id: string; role: string }) {
+export function createPrismaReportRepository(studyId: string, viewer?: { id: string; role: InternalRoleName }) {
   return new PrismaReportRepository(getPrismaClient(), studyId, viewer);
 }

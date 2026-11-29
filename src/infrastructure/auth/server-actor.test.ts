@@ -1,19 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { createSessionValue, demoIdentifierForRole, isDemoProfileSwitcherEnabled, requirePartner, requireSelfAssignment, verifySessionValue } from "./server-actor";
+import { INTERNAL_ROLE, type InternalRoleName } from "@/modules/access/internal-role";
 
 process.env.SESSION_SECRET = "test-session".padEnd(32, "x");
-const actor = (role: string) => ({ id: "actor", studyId: "study", role, displayName: "Usuario" });
+const actor = (role: InternalRoleName) => ({ id: "actor", studyId: "study", role, displayName: "Usuario" });
 
 describe("requirePartner", () => {
   it("permite acciones elevadas al perfil Socio", () => {
-    expect(() => requirePartner(actor("Socio"))).not.toThrow();
+    expect(() => requirePartner(actor(INTERNAL_ROLE.PARTNER))).not.toThrow();
   });
 
-  it.each(["Abogado", "Asistente", "Procurador"])("rechaza acciones elevadas al perfil %s", (role) => {
+  it.each([INTERNAL_ROLE.LAWYER, INTERNAL_ROLE.ASSISTANT, INTERNAL_ROLE.PROCURATOR])("rechaza acciones elevadas al perfil %s", (role) => {
     expect(() => requirePartner(actor(role))).toThrow("requiere el perfil Socio");
   });
 
-  it.each(["Abogado", "Asistente", "Procurador"])("limita la distribución inicial del perfil %s a sí mismo", (role) => {
+  it.each([INTERNAL_ROLE.LAWYER, INTERNAL_ROLE.ASSISTANT, INTERNAL_ROLE.PROCURATOR])("limita la distribución inicial del perfil %s a sí mismo", (role) => {
     expect(() => requireSelfAssignment(actor(role), "actor", [])).not.toThrow();
     expect(() => requireSelfAssignment(actor(role), "otro", [])).toThrow("Solo un Socio");
     expect(() => requireSelfAssignment(actor(role), "actor", ["otro"])).toThrow("Solo un Socio");

@@ -10,6 +10,10 @@ const authorizationMigration = readFileSync(
   "prisma/migrations/20261125013000_client_authorization_documents/migration.sql",
   "utf8",
 );
+const securityMigration = readFileSync(
+  "prisma/migrations/20261129153000_canonical_roles_and_global_identifiers/migration.sql",
+  "utf8",
+);
 
 const model = (name: string) => {
   const match = schema.match(new RegExp(`model ${name} \\{([\\s\\S]*?)\\n\\}`));
@@ -75,5 +79,12 @@ describe("modelo de datos v2", () => {
     expect(authorization).toContain("archiveReference");
     expect(authorization).not.toMatch(/file|blob|signatureImage|signatureData/i);
     expect(authorizationMigration).toContain('FOREIGN KEY ("client_id", "study_id")');
+  });
+
+  it("restringe perfiles canónicos e identificadores globales", () => {
+    expect(securityMigration).toContain("roles_name_canonical_check");
+    expect(securityMigration).toContain("users_access_identifier_canonical_check");
+    expect(securityMigration).toContain("users_access_identifier_key");
+    expect(model("User")).toMatch(/accessIdentifier\s+String\s+@unique/);
   });
 });
