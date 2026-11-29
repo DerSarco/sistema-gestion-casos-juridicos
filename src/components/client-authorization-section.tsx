@@ -15,15 +15,17 @@ export function ClientAuthorizationSection({ clientId, documents }: { clientId: 
       <div>
         <p className="eyebrow">Privacidad y respaldo físico</p>
         <h2 id="authorization-title">Información y autorización de datos personales</h2>
-        <p>Genere una copia para revisión y firma manuscrita. La plataforma conserva el folio y el estado, no el documento firmado.</p>
+        <p>Consulte el historial o emita una nueva versión para revisión, impresión y firma manuscrita. Las versiones anteriores no se sobrescriben.</p>
       </div>
       <form action={generateClientAuthorizationAction}>
         <input type="hidden" name="clientId" value={clientId} />
-        <button className="button button-primary" type="submit">Generar nuevo documento</button>
+        <button className="button button-primary" type="submit">Generar nueva versión imprimible</button>
       </form>
     </header>
     <aside className="notice authorization-warning"><strong>Pendiente de validación</strong><span>La plantilla debe ser aprobada por los socios antes de utilizar datos reales.</span></aside>
-    {documents.length === 0 ? <p className="empty-inline">Todavía no existen documentos generados.</p> : <div className="authorization-list">
+    {documents.length === 0 ? <p className="empty-inline">Todavía no existen documentos generados.</p> : <div className="authorization-history">
+      <h3>Historial de documentos ({documents.length})</h3>
+      <div className="authorization-list">
       {documents.map((document) => <article className="authorization-item" key={document.id}>
         <div>
           <strong>{document.folio}</strong>
@@ -39,6 +41,7 @@ export function ClientAuthorizationSection({ clientId, documents }: { clientId: 
           <button className="button button-secondary" type="submit">Actualizar registro</button>
         </form>
       </article>)}
+      </div>
     </div>}
   </section>;
 }

@@ -24,11 +24,13 @@ procedimiento de archivo, revocación e incidentes.
 
 ## Flujo
 
-1. Al crear un cliente, el sistema genera un documento con folio y versión.
+1. Al crear un cliente, el sistema informa el resultado y genera un documento
+   con folio y versión al guardar la ficha.
 2. El usuario revisa la vista, la imprime y obtiene la firma manuscrita fuera del sistema.
 3. En la edición registra si fue entregado, firmado o revocado y la referencia del respaldo.
-4. Cuando cambia la plantilla o se requiere una nueva autorización, genera otro
-   documento sin sobrescribir los anteriores.
+4. Cuando cambia la plantilla o se requiere una nueva autorización, la edición
+   del cliente permite generar una nueva versión imprimible sin sobrescribir las
+   anteriores y muestra el historial documental completo.
 
 ## Privacidad
 
