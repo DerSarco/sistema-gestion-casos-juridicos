@@ -1,6 +1,6 @@
 {
   "name": "sistema-gestion-casos-juridicos",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
@@ -10,6 +10,7 @@
     "db:generate": "prisma generate",
     "db:validate": "prisma validate",
     "db:seed": "prisma db seed",
+    "db:migrate:deploy": "prisma migrate deploy",
     "test:db": "prisma migrate deploy && prisma db seed && prisma db seed && tsx --test prisma/database.integration.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",

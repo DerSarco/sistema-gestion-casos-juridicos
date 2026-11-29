@@ -33,6 +33,15 @@ los permisos operativos validados en #78 y el diseño #79.
 Estos diagramas pueden respaldar preguntas técnicas, pero no necesitan ocupar
 tiempo propio en el video principal.
 
+## Artefacto canónico de la versión 1
+
+[`use-cases.puml`](src/use-cases.puml) y su exportación
+[`use-cases.svg`](rendered/use-cases.svg) constituyen el modelo canónico de casos
+de uso de la versión 1. CU-009 representa el anexo imprimible ya integrado como
+extensión de la versión 1; permanece fuera de la ponderación histórica P1–P6.
+Los casos de integraciones externas que también aparecen en el modelo continúan
+diferidos y su presencia no autoriza su implementación.
+
 ## Visión futura conservada
 
 Los siguientes modelos pertenecen a la especificación extensa anterior. Se
@@ -41,7 +50,6 @@ del MVP:
 
 | Diagrama amplio | Fuente | Renderizado | Elementos diferidos |
 |---|---|---|---|
-| Casos de uso versión amplia | [`use-cases.puml`](src/use-cases.puml) | [`use-cases.svg`](rendered/use-cases.svg) | Administración, alertas, dashboard, exportación, anexo e integraciones. |
 | Dominio versión amplia | [`class-domain.puml`](src/class-domain.puml) | [`class-domain.svg`](rendered/class-domain.svg) | Referencias externas, Calendar, anexo y asistencia. |
 | Despliegue previsto ampliado | [`deployment.puml`](src/deployment.puml) | [`deployment.svg`](rendered/deployment.svg) | Calendar, OneDrive, Gemini y persistencia administrada. |
 | Reasignación avanzada | [`sequence-reassignment.puml`](src/sequence-reassignment.puml) | [`sequence-reassignment.svg`](rendered/sequence-reassignment.svg) | Capacidad diferida, sin RF vigente. |

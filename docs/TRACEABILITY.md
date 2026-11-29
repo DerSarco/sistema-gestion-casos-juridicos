@@ -1,8 +1,8 @@
 # Matriz de trazabilidad del MVP
 
-**Versión:** 1.3
+**Versión:** 1.4
 
-**Fecha:** 2026-11-12
+**Fecha:** 2026-11-29
 
 **Issues de revisión:** #61, #68, #74, #78 a #85
 
@@ -63,7 +63,8 @@ no constituyen deuda, incumplimiento ni criterio de aceptación de esta iteraci�
 | Modelo | Propósito | Alcance |
 |---|---|---|
 | `mvp-process-context` | Explicar proceso interno y separación de la OJV | MVP |
-| `mvp-use-cases` | Mostrar las capacidades de las ocho historias | MVP |
+| `mvp-use-cases` | Mostrar la línea base ponderada P1–P6 | Línea base histórica del MVP |
+| `use-cases` | Representar la versión 1 completa, incluido CU-009 | Artefacto canónico de la versión 1 |
 | `mvp-data-model` | Representar clientes, casos, asignación, fechas e historial | MVP |
 
 Los modelos MVP reflejan cuatro perfiles, nueve etapas, la alternativa monitoria,
@@ -88,6 +89,7 @@ integrada y ejecutada.
 | P6 acceso y permisos | RF-001; RNF-001, RNF-002, RNF-004 | Sesión interna, cuatro perfiles, aislamiento y matriz negativa | PR #102; issue #85; 33 unitarias, 7 PostgreSQL y 15 Playwright | Integrado; 15 % |
 | Extensión V1 reportes | HU-V1-01; RNF-001 a RNF-005, RNF-009, RNF-010 | Carga por responsable, distribuciones y CSV mínimo autorizado y auditado | PR #103; issue #87; 37 unitarias, 7 PostgreSQL y 16 Playwright en la regresión posterior | Integrado; posterior al MVP y sin agregar porcentaje |
 | Extensión V1 anexo de datos | CU-009; RNF-001 a RNF-005, RNF-009 | Generación al crear cliente, nueva versión desde edición, folio, impresión, estado físico, aislamiento y auditoría | PR #127; issue #126; 46 pruebas rápidas, 7 PostgreSQL y 19 Playwright | Integrado; posterior al MVP y sin agregar porcentaje |
+| Consolidación v0.6.0 | RF-001 a RF-012; RNF-001 a RNF-010; CU-009 | Regresión completa, documentación reproducible y corrección normativa | Issue #131; `ACCEPTANCE_v0.6.0.md` | Pre-release académico; #86 mantiene pendiente la aceptación externa |
 | Validación del corte v0.5.0 | RF-001 a RF-011; RNF-001 a RNF-010 | Base nueva, regresión completa, build y capturas con datos ficticios | Issue #86; `ACCEPTANCE_v0.5.0.md`; evidencia visual anonimizada | Validación técnica completa; aceptación de los socios pendiente |
 | Ocho pantallas de Stitch implementadas | HU-01 a HU-08; RNF-004, RNF-007, RNF-008 | Ocho rutas, navegación, revisión visual de escritorio y móvil, build y prueba estructural | #72 | Evidencia visual implementada; no suma porcentaje funcional sin persistencia y aceptación |
 | Flujos temporales de las ocho pantallas | HU-01 a HU-08; RNF-007 a RNF-010 | 16 pruebas unitarias y 7 Playwright: validaciones, creación y edición en memoria, filtros, modales accesibles y tres viewports | PR #75, issue #74 | Evidencia temporal integrada; mantiene 0 % funcional aceptado sin persistencia, autorización y aceptación |
