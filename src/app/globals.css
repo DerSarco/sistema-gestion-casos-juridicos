@@ -284,10 +284,17 @@ body { overflow-x: hidden; }
 .button-danger { border-color: var(--danger); background: #fff; color: var(--danger); }
 .button-danger:hover { background: #fff1f0; }
 .authorization-panel { margin-top: 1rem; }
+.authorization-create-summary { border-color: #a9d8d3; box-shadow: none; }
+.authorization-create-summary h2 { margin: .15rem 0 .35rem; font-size: 1.15rem; }
+.authorization-create-summary p { margin: 0; color: var(--muted); line-height: 1.5; }
+.authorization-create-summary ol { display: grid; gap: .45rem; margin: 0; padding-left: 1.3rem; color: #29445d; font-size: .9rem; line-height: 1.45; }
 .authorization-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
 .authorization-header h2 { margin: .15rem 0 .35rem; font-size: 1.15rem; }
 .authorization-header p { margin: 0; color: var(--muted); line-height: 1.5; }
 .authorization-warning { margin: 1rem 0; }
+.authorization-create-summary .authorization-warning { margin: 0; }
+.authorization-history { display: grid; gap: .75rem; }
+.authorization-history h3 { margin: 0; font-size: .95rem; }
 .authorization-list { display: grid; gap: .85rem; }
 .authorization-item { display: grid; grid-template-columns: minmax(210px, 1fr) auto; gap: .75rem 1.25rem; padding: 1rem; border: 1px solid var(--border); border-radius: 10px; }
 .authorization-item > div { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .8rem; }
