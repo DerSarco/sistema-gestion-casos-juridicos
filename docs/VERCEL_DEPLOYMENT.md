@@ -49,3 +49,30 @@ organizacionales de RNF-005.
 
 La publicación no reemplaza la aceptación formal de los socios ni habilita datos
 reales.
+
+## Ejecución reproducible semejante a producción
+
+Una instalación fuera de Vercel requiere Node.js 24, pnpm 11.19.0 y PostgreSQL
+17. Las migraciones se ejecutan como paso de release y el proceso web no debe
+poseer permisos para modificar el esquema:
+
+```sh
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm db:migrate:deploy
+pnpm build
+pnpm start
+```
+
+En ese entorno `DEMO_PROFILE_SWITCHER_ENABLED=false`. El seed y
+`DEMO_LOGIN_PASSWORD` pertenecen exclusivamente a la demostración y deben
+retirarse antes de cualquier operación real. La base debe exigir cifrado en
+tránsito, respaldo y restauración probados, mínimo privilegio y conservación
+aprobada.
+
+Aunque los comandos sean reproducibles, el paso a producción permanece
+bloqueado hasta sustituir la autenticación compartida, completar #86 y aprobar
+inventario y minimización, finalidades y bases jurídicas, matriz de permisos,
+retención y eliminación, proveedores, respuesta a incidentes y revisión
+jurídica, técnica y organizacional. Ningún deployment habilita datos reales por
+sí solo.

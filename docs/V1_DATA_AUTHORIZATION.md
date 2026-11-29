@@ -11,9 +11,11 @@ referencia al respaldo físico.
 ## Base y límites
 
 La plantilla se construyó como apoyo operativo a partir de la Ley N.º 19.628
-vigente hasta el 30 de noviembre de 2026, la Ley N.º 21.719 que entra en vigor el
-1 de diciembre de 2026 y orientaciones del Consejo para la Transparencia. No es
-un dictamen jurídico ni autoriza por sí sola el tratamiento de datos reales.
+vigente y como preparación para las modificaciones introducidas por la Ley N.º
+21.719. La Ley N.º 21.855, publicada el 23 de noviembre de 2026, postergó la
+entrada en vigor de esas modificaciones hasta el 15 de octubre de 2027. La
+plantilla no es un dictamen jurídico ni autoriza por sí sola el tratamiento de
+datos reales.
 
 Antes de utilizarla, los socios deben validar al menos: identidad y canal del
 responsable, finalidades, bases de licitud, categorías, destinatarios,
@@ -38,10 +40,14 @@ procedimiento de archivo, revocación e incidentes.
 
 ## Fuentes oficiales consultadas
 
-- Biblioteca del Congreso Nacional de Chile, [Ley N.º 19.628, texto vigente al
-  30 de noviembre de 2026](https://www.bcn.cl/leychile/navegar?idNorma=141599&idVersion=2026-10-21).
 - Biblioteca del Congreso Nacional de Chile, [Ley N.º
-  21.719](https://www.bcn.cl/leychile/Navegar?idNorma=1209272), vigente desde el
-  1 de diciembre de 2026.
+  19.628](https://www.bcn.cl/leychile/navegar?idNorma=141599).
+- Biblioteca del Congreso Nacional de Chile, [Ley N.º
+  21.719](https://www.bcn.cl/leychile/Navegar?idNorma=1209272), cuya entrada en
+  vigor fue modificada posteriormente.
+- Biblioteca del Congreso Nacional de Chile, [Ley N.º
+  21.855](https://www.bcn.cl/leychile/Navegar?idNorma=1230520), publicada el 23
+  de noviembre de 2026 y con entrada en vigor de la reforma fijada para el 15 de
+  octubre de 2027.
 - Consejo para la Transparencia, [orientación sobre autorización escrita y
   formularios de información](https://www.consejotransparencia.cl/informacion/proteccion-de-datos-personales-covid-19/).
