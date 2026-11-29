@@ -4,6 +4,7 @@ import type { PersistentCase } from "@/modules/cases/domain/persistent-case";
 import { getServerActor } from "@/infrastructure/auth/server-actor";
 import { AppShell } from "./app-shell";
 import { CaseLifecycleForm } from "./case-lifecycle-form";
+import { isPartnerRole } from "@/modules/access/internal-role";
 export async function PersistentCaseDetail({
   legalCase,
   modal,
@@ -236,7 +237,7 @@ export async function PersistentCaseDetail({
               Registro manual interno, sin sincronización externa.
             </p>
           </section>
-          {actor.role === "Socio" && (
+          {isPartnerRole(actor.role) && (
             <section className="card detail-card">
               <header>
                 <h2>Ciclo del caso</h2>

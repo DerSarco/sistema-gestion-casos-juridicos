@@ -2,6 +2,7 @@ import { AppShell } from "@/components/app-shell";
 import { ReportsScreen } from "@/components/reports-screen";
 import { getServerActor } from "@/infrastructure/auth/server-actor";
 import { createPrismaReportRepository } from "@/infrastructure/prisma/prisma-report-repository";
+import { isPartnerRole } from "@/modules/access/internal-role";
 
 export const instant = false;
 
@@ -12,7 +13,7 @@ export default async function ReportsPage({ searchParams }: { searchParams: Prom
   const summary = await createPrismaReportRepository(actor.studyId, actor).summary(filters);
   return (
     <AppShell active="reports">
-      <ReportsScreen summary={summary} canExport={actor.role === "Socio"} filters={filters} />
+      <ReportsScreen summary={summary} canExport={isPartnerRole(actor.role)} filters={filters} />
     </AppShell>
   );
 }

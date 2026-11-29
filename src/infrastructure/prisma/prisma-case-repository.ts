@@ -6,6 +6,7 @@ import type {
   PersistentCase,
   PersistentCaseInput,
 } from "@/modules/cases/domain/persistent-case";
+import { isLawyerRole, type InternalRoleName } from "@/modules/access/internal-role";
 
 type Database = Pick<
   PrismaClient,
@@ -48,11 +49,11 @@ export class PrismaCaseRepository {
   constructor(
     private readonly database: Database,
     private readonly studyId: string,
-    private readonly viewer?: { id: string; role: string },
+    private readonly viewer?: { id: string; role: InternalRoleName },
   ) {}
 
   private visibility() {
-    return this.viewer?.role === "Abogado"
+    return this.viewer && isLawyerRole(this.viewer.role)
       ? { participations: { some: { participantId: this.viewer.id, endedAt: null } } }
       : {};
   }
@@ -504,6 +505,6 @@ export class PrismaCaseRepository {
   }
 }
 
-export function createPrismaCaseRepository(studyId: string, viewer?: { id: string; role: string }) {
+export function createPrismaCaseRepository(studyId: string, viewer?: { id: string; role: InternalRoleName }) {
   return new PrismaCaseRepository(getPrismaClient(), studyId, viewer);
 }

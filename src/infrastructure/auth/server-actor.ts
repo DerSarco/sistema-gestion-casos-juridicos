@@ -3,6 +3,13 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getPrismaClient } from "@/infrastructure/prisma/prisma-client";
+import {
+  INTERNAL_ROLE,
+  isPartnerRole,
+  parseInternalRole,
+  type InternalRoleName,
+} from "@/modules/access/internal-role";
+import { normalizeAccessIdentifier } from "@/modules/access/access-identifier";
 
 const COOKIE_NAME = "sgcj_session";
 const SESSION_SECONDS = 60 * 60 * 8;
@@ -14,14 +21,14 @@ const DEMO_IDENTIFIERS = {
   Procurador: "procurador-a@example.test",
 } as const;
 export type DemoRole = keyof typeof DEMO_IDENTIFIERS;
-export type ServerActor = { id: string; studyId: string; role: string; displayName: string };
+export type ServerActor = { id: string; studyId: string; role: InternalRoleName; displayName: string };
 
 export function isDemoProfileSwitcherEnabled(value = process.env.DEMO_PROFILE_SWITCHER_ENABLED): boolean {
   return value === "true";
 }
 
 export function demoIdentifierForRole(role: string): string | null {
-  if (role === "Abogado") return DEMO_IDENTIFIERS["Abogado A"];
+  if (parseInternalRole(role) === INTERNAL_ROLE.LAWYER) return DEMO_IDENTIFIERS["Abogado A"];
   return role in DEMO_IDENTIFIERS ? DEMO_IDENTIFIERS[role as DemoRole] : null;
 }
 
@@ -54,20 +61,25 @@ export async function getOptionalServerActor(): Promise<ServerActor | null> {
   const raw = (await cookies()).get(COOKIE_NAME)?.value; if (!raw) return null;
   const session = verifySessionValue(raw); if (!session) return null;
   const user = await getPrismaClient().user.findFirst({ where: { id: session.userId, studyId: session.studyId, status: "ACTIVE", study: { active: true }, role: { active: true } }, select: { id: true, studyId: true, displayName: true, role: { select: { name: true } } } });
-  return user ? { id: user.id, studyId: user.studyId, displayName: user.displayName, role: user.role.name } : null;
+  if (!user) return null;
+  const role = parseInternalRole(user.role.name);
+  return role ? { id: user.id, studyId: user.studyId, displayName: user.displayName, role } : null;
 }
 export async function getServerActor(): Promise<ServerActor> { const actor = await getOptionalServerActor(); if (!actor) redirect("/"); return actor; }
-export function requirePartner(actor: ServerActor): void { if (actor.role !== "Socio") throw new Error("Esta acción requiere el perfil Socio."); }
+export function requirePartner(actor: ServerActor): void { if (!isPartnerRole(actor.role)) throw new Error("Esta acción requiere el perfil Socio."); }
 export function requireSelfAssignment(actor: ServerActor, responsibleId: string, participantIds: string[]): void {
-  if (actor.role !== "Socio" && (responsibleId !== actor.id || participantIds.length > 0)) throw new Error("Solo un Socio puede distribuir el caso a otras personas.");
+  if (!isPartnerRole(actor.role) && (responsibleId !== actor.id || participantIds.length > 0)) throw new Error("Solo un Socio puede distribuir el caso a otras personas.");
 }
 export async function loginWithInternalAccount(identifier: string, password: string): Promise<ServerActor | null> {
   const expectedPassword = process.env.DEMO_LOGIN_PASSWORD; if (!expectedPassword) throw new Error("DEMO_LOGIN_PASSWORD debe configurarse fuera del repositorio.");
   const left = Buffer.from(password); const right = Buffer.from(expectedPassword);
   if (left.length !== right.length || !timingSafeEqual(left, right)) return null;
-  const user = await getPrismaClient().user.findFirst({ where: { accessIdentifier: identifier.toLocaleLowerCase("es-CL"), status: "ACTIVE", study: { active: true }, role: { active: true } }, select: { id: true, studyId: true, displayName: true, role: { select: { name: true } } } });
-  if (!user) return null; await startSession(user.id, user.studyId);
-  return { id: user.id, studyId: user.studyId, displayName: user.displayName, role: user.role.name };
+  const user = await getPrismaClient().user.findUnique({ where: { accessIdentifier: normalizeAccessIdentifier(identifier), status: "ACTIVE", study: { active: true }, role: { active: true } }, select: { id: true, studyId: true, displayName: true, role: { select: { name: true } } } });
+  if (!user) return null;
+  const role = parseInternalRole(user.role.name);
+  if (!role) return null;
+  await startSession(user.id, user.studyId);
+  return { id: user.id, studyId: user.studyId, displayName: user.displayName, role };
 }
 export async function logoutAction(): Promise<void> { "use server"; await endSession(); redirect("/"); }
 export async function switchDemoProfileAction(data: FormData): Promise<void> {
