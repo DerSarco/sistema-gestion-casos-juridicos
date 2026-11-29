@@ -29,8 +29,9 @@ Este repositorio concentra:
 - [Historias de usuario y criterios Gherkin](docs/USER_STORIES.md)
 - [Matriz de trazabilidad](docs/TRACEABILITY.md)
 - [Reportes y exportaciones autorizadas de la versión 1](docs/V1_REPORTS.md)
-- [Evidencia de validación v0.5.0](docs/ACCEPTANCE_v0.5.0.md)
-- [Notas del pre-release v0.5.0](docs/RELEASE_NOTES_v0.5.0.md)
+- [Anexo imprimible de información y autorización](docs/V1_DATA_AUTHORIZATION.md)
+- [Evidencia técnica v0.6.0](docs/ACCEPTANCE_v0.6.0.md)
+- [Notas del pre-release v0.6.0](docs/RELEASE_NOTES_v0.6.0.md)
 - [Despliegue académico en Vercel](docs/VERCEL_DEPLOYMENT.md)
 - [Planificación del MVP](docs/planning/README.md)
 - [Capturas verificadas del prototipo Stitch](docs/mockups/stitch/README.md)
@@ -48,6 +49,9 @@ pnpm install --frozen-lockfile
 export DATABASE_URL='postgresql://usuario:clave@localhost:5432/sistema?schema=public'
 export SESSION_SECRET="$(openssl rand -hex 32)"
 export DEMO_LOGIN_PASSWORD="$(openssl rand -hex 24)"
+export DEMO_PROFILE_SWITCHER_ENABLED='true'
+pnpm db:migrate:deploy
+pnpm db:seed
 pnpm dev
 ```
 
@@ -95,10 +99,13 @@ almacena credenciales judiciales ni calcula plazos jurídicos de forma definitiv
 
 ## Estado
 
-El pre-release académico `v0.5.0` incorpora persistencia PostgreSQL, clientes, casos, distribución, etapas,
-fechas, historial y acceso interno con los perfiles Socio, Abogado, Asistente y
-Procurador, además de reportes internos mínimos. La autorización se verifica en
-servidor y las operaciones de ciclo de vida y exportación quedan restringidas al
-perfil Socio. El sistema no debe desplegarse como producto ni utilizar datos
-reales hasta completar la aceptación externa y la validación jurídica, técnica y
-organizacional definida para la versión 1.
+El pre-release académico `v0.6.0` incorpora persistencia PostgreSQL, clientes,
+casos, distribución, etapas, fechas, historial y acceso interno con los perfiles
+Socio, Abogado, Asistente y Procurador. También incluye reportes internos
+mínimos, administración de usuarios por Socio y el anexo imprimible de
+información y autorización. La regresión vigente comprende 46 pruebas rápidas,
+7 pruebas PostgreSQL y 19 escenarios Playwright.
+
+La publicación es una **preproducción académica**. El issue #86 conserva abierta
+la aceptación externa y no deben utilizarse datos reales hasta aprobar las
+puertas jurídica, técnica y organizacional de la versión 1.
