@@ -32,6 +32,7 @@ Este repositorio concentra:
 - [Anexo imprimible de información y autorización](docs/V1_DATA_AUTHORIZATION.md)
 - [Evidencia técnica v0.6.0](docs/ACCEPTANCE_v0.6.0.md)
 - [Notas del pre-release v0.6.0](docs/RELEASE_NOTES_v0.6.0.md)
+- [Historial y auditoría de versiones](docs/VERSION_HISTORY.md)
 - [Despliegue académico en Vercel](docs/VERCEL_DEPLOYMENT.md)
 - [Planificación del MVP](docs/planning/README.md)
 - [Capturas verificadas del prototipo Stitch](docs/mockups/stitch/README.md)
@@ -109,3 +110,8 @@ información y autorización. La regresión vigente comprende 46 pruebas rápida
 La publicación es una **preproducción académica**. El issue #86 conserva abierta
 la aceptación externa y no deben utilizarse datos reales hasta aprobar las
 puertas jurídica, técnica y organizacional de la versión 1.
+
+La numeración salta de `v0.2.0` a `v0.5.0` porque `v0.3` y `v0.4` fueron
+milestones internos de discovery y prototipo, no releases SemVer. `v0.5.0`
+consolidó esos incrementos junto con la construcción técnica; no se crearon tags
+retrospectivos para evitar presentar hitos internos como versiones publicadas.

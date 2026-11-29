@@ -4,6 +4,11 @@
 menor porque agrega capacidades visibles de la versión 1 sin declarar una
 entrega productiva ni aceptación externa.
 
+La secuencia pública anterior salta de `v0.2.0` a `v0.5.0`: `v0.3` y `v0.4`
+fueron milestones internos, sin tag ni release. La auditoría y los commits
+representativos se conservan en [`VERSION_HISTORY.md`](VERSION_HISTORY.md); no
+se reconstruyeron tags retrospectivos.
+
 ## Incluye
 
 - selector explícito de cinco identidades ficticias de demostración;
