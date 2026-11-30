@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSessionValue, demoIdentifierForRole, isDemoProfileSwitcherEnabled, requirePartner, requireSelfAssignment, verifySessionValue } from "./server-actor";
+import { createSessionValue, isDemoProfileSwitcherEnabled, requirePartner, requireSelfAssignment, toDemoProfileOption, verifySessionValue } from "./server-actor";
 import { INTERNAL_ROLE, type InternalRoleName } from "@/modules/access/internal-role";
 
 process.env.SESSION_SECRET = "test-session".padEnd(32, "x");
@@ -36,16 +36,23 @@ describe("selector de perfiles ficticios", () => {
   });
 
   it.each([
-    ["Socio", "socio-a@example.test"],
-    ["Abogado", "abogado-a@example.test"],
-    ["Abogado B", "abogado-b@example.test"],
-    ["Asistente", "asistente-a@example.test"],
-    ["Procurador", "procurador-a@example.test"],
-  ])("limita %s a su identidad ficticia autorizada", (role, identifier) => {
-    expect(demoIdentifierForRole(role)).toBe(identifier);
+    ["Socio", INTERNAL_ROLE.PARTNER],
+    ["abogado", INTERNAL_ROLE.LAWYER],
+    [" ASISTENTE ", INTERNAL_ROLE.ASSISTANT],
+    ["Procurador", INTERNAL_ROLE.PROCURATOR],
+  ])("convierte el rol activo %s en una opción canónica", (storedRole, expectedRole) => {
+    expect(toDemoProfileOption({ id: "user", displayName: "Usuario Ficticio", role: { name: storedRole } })).toEqual({
+      id: "user",
+      displayName: "Usuario Ficticio",
+      role: expectedRole,
+    });
   });
 
-  it("rechaza perfiles ajenos al conjunto demo", () => {
-    expect(demoIdentifierForRole("Administrador")).toBeNull();
+  it("descarta una cuenta con rol desconocido", () => {
+    expect(toDemoProfileOption({ id: "user", displayName: "Usuario Ficticio", role: { name: "Administrador" } })).toBeNull();
+  });
+
+  it("preserva la identidad interna de la cuenta seleccionable", () => {
+    expect(toDemoProfileOption({ id: "user-b", displayName: "Abogado Estudio B", role: { name: "Abogado" } })?.id).toBe("user-b");
   });
 });
