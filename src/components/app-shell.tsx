@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./icons";
-import { getServerActor, isDemoProfileSwitcherEnabled, logoutAction, switchDemoProfileAction } from "@/infrastructure/auth/server-actor";
-import { INTERNAL_ROLE, isLawyerRole, isPartnerRole } from "@/modules/access/internal-role";
+import { getServerActor, isDemoProfileSwitcherEnabled, listDemoProfilesForStudy, logoutAction, switchDemoProfileAction } from "@/infrastructure/auth/server-actor";
+import { isPartnerRole } from "@/modules/access/internal-role";
 
 export async function AppShell({ active, children }: { active: "cases" | "clients" | "reports" | "users"; children: ReactNode }) {
   const actor = await getServerActor();
+  const demoProfiles = isDemoProfileSwitcherEnabled() ? await listDemoProfilesForStudy(actor.studyId) : [];
   const returnTo = active === "clients" ? "/clientes" : active === "reports" ? "/reportes" : active === "users" ? "/usuarios" : "/casos";
   return (
     <div className="app-shell">
@@ -26,16 +27,12 @@ export async function AppShell({ active, children }: { active: "cases" | "client
         <header className="topbar">
           <span>Gestión de Casos</span>
           <div className="topbar-actions">
-            {isDemoProfileSwitcherEnabled() && (
+            {isDemoProfileSwitcherEnabled() && demoProfiles.length > 0 && (
               <form className="demo-profile-switcher" action={switchDemoProfileAction}>
                 <input type="hidden" name="returnTo" value={returnTo} />
                 <label htmlFor="demo-role">Perfil demo</label>
-                <select key={actor.id} id="demo-role" name="role" defaultValue={isLawyerRole(actor.role) ? (actor.displayName.endsWith("B") ? "Abogado B" : "Abogado A") : actor.role} aria-describedby="demo-profile-note">
-                  <option>{INTERNAL_ROLE.PARTNER}</option>
-                  <option>Abogado A</option>
-                  <option>Abogado B</option>
-                  <option>{INTERNAL_ROLE.ASSISTANT}</option>
-                  <option>{INTERNAL_ROLE.PROCURATOR}</option>
+                <select key={actor.id} id="demo-role" name="targetUserId" defaultValue={actor.id} aria-describedby="demo-profile-note">
+                  {demoProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.displayName} · {profile.role}</option>)}
                 </select>
                 <button type="submit">Cambiar</button>
                 <span id="demo-profile-note" className="sr-only">Función exclusiva del entorno de demostración</span>

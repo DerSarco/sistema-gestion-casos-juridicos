@@ -4,7 +4,6 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { getPrismaClient } from "@/infrastructure/prisma/prisma-client";
 import {
-  INTERNAL_ROLE,
   isPartnerRole,
   parseInternalRole,
   type InternalRoleName,
@@ -13,23 +12,30 @@ import { normalizeAccessIdentifier } from "@/modules/access/access-identifier";
 
 const COOKIE_NAME = "sgcj_session";
 const SESSION_SECONDS = 60 * 60 * 8;
-const DEMO_IDENTIFIERS = {
-  Socio: "socio-a@example.test",
-  "Abogado A": "abogado-a@example.test",
-  "Abogado B": "abogado-b@example.test",
-  Asistente: "asistente-a@example.test",
-  Procurador: "procurador-a@example.test",
-} as const;
-export type DemoRole = keyof typeof DEMO_IDENTIFIERS;
 export type ServerActor = { id: string; studyId: string; role: InternalRoleName; displayName: string };
+export type DemoProfileOption = { id: string; displayName: string; role: InternalRoleName };
+type DemoProfileRecord = { id: string; displayName: string; role: { name: string } };
 
 export function isDemoProfileSwitcherEnabled(value = process.env.DEMO_PROFILE_SWITCHER_ENABLED): boolean {
   return value === "true";
 }
 
-export function demoIdentifierForRole(role: string): string | null {
-  if (parseInternalRole(role) === INTERNAL_ROLE.LAWYER) return DEMO_IDENTIFIERS["Abogado A"];
-  return role in DEMO_IDENTIFIERS ? DEMO_IDENTIFIERS[role as DemoRole] : null;
+export function toDemoProfileOption(user: DemoProfileRecord): DemoProfileOption | null {
+  const role = parseInternalRole(user.role.name);
+  return role ? { id: user.id, displayName: user.displayName, role } : null;
+}
+
+export async function listDemoProfilesForStudy(studyId: string): Promise<DemoProfileOption[]> {
+  if (!isDemoProfileSwitcherEnabled()) return [];
+  const users = await getPrismaClient().user.findMany({
+    where: { studyId, status: "ACTIVE", study: { active: true }, role: { active: true } },
+    orderBy: [{ role: { name: "asc" } }, { displayName: "asc" }],
+    select: { id: true, displayName: true, role: { select: { name: true } } },
+  });
+  return users.flatMap((user) => {
+    const profile = toDemoProfileOption(user);
+    return profile ? [profile] : [];
+  });
 }
 
 function secret(): string {
@@ -86,11 +92,11 @@ export async function switchDemoProfileAction(data: FormData): Promise<void> {
   "use server";
   if (!isDemoProfileSwitcherEnabled()) throw new Error("El cambio rápido de perfil no está habilitado.");
   const actor = await getServerActor();
-  const identifier = demoIdentifierForRole(String(data.get("role") ?? ""));
-  if (!identifier) throw new Error("El perfil de demostración no está autorizado.");
+  const targetUserId = String(data.get("targetUserId") ?? "");
+  if (!targetUserId) throw new Error("La cuenta de demostración no es válida.");
   const target = await getPrismaClient().user.findFirst({
     where: {
-      accessIdentifier: identifier,
+      id: targetUserId,
       studyId: actor.studyId,
       status: "ACTIVE",
       study: { active: true },
