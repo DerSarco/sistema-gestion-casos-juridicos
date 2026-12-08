@@ -105,6 +105,8 @@ tbody tr:hover { background: #f8fafc; }
 .table-footer { min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem 1rem; color: #596273; }
 .pagination { display: flex; gap: .4rem; }
 .pagination button { width: 34px; height: 34px; border: 1px solid var(--border); border-radius: 7px; background: #fff; }
+.pagination button:not(:disabled) { cursor: pointer; }
+.pagination button:disabled { cursor: not-allowed; opacity: .45; }
 .pagination .current { background: var(--teal); color: #fff; }
 .tag, .status { display: inline-flex; align-items: center; min-height: 25px; padding: .2rem .55rem; border: 1px solid #d5deec; border-radius: 6px; background: #edf2fa; color: #3a4a60; font-size: .75rem; font-weight: 700; }
 .status-activo { border-color: #bdebd3; background: #ebfbf2; color: var(--success); }
