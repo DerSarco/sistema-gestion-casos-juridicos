@@ -31,6 +31,7 @@ Este repositorio concentra:
 - [Reportes y exportaciones autorizadas de la versión 1](docs/V1_REPORTS.md)
 - [Anexo imprimible de información y autorización](docs/V1_DATA_AUTHORIZATION.md)
 - [Evidencia técnica v0.7.0](docs/ACCEPTANCE_v0.7.0.md)
+- [Protocolo de aceptación con socios](docs/ACCEPTANCE_PARTNERS_v1.0.md)
 - [Notas del pre-release v0.7.0](docs/RELEASE_NOTES_v0.7.0.md)
 - [Historial y auditoría de versiones](docs/VERSION_HISTORY.md)
 - [Seguridad de roles y aislamiento por estudio](docs/SECURITY_TENANT_ROLES.md)
