@@ -39,9 +39,9 @@ test("las migraciones y el seed idempotente crean solo datos ficticios", async (
 
   assert.deepEqual(counts.rows[0], {
     studies: 2,
-    clients: 7,
-    cases: 7,
-    participations: 8,
+    clients: 500,
+    cases: 500,
+    participations: 624,
   });
 
   const clients = await pool.query<{
@@ -76,14 +76,14 @@ test("cada estudio conserva usuarios, clientes y casos ficticios separados", asy
     {
       study_id: "10000000-0000-4000-8000-000000000001",
       users: 5,
-      clients: 2,
-      cases: 2,
+      clients: 250,
+      cases: 250,
     },
     {
       study_id: "20000000-0000-4000-8000-000000000001",
       users: 3,
-      clients: 5,
-      cases: 5,
+      clients: 250,
+      cases: 250,
     },
   ]);
 });
@@ -141,7 +141,59 @@ test("las relaciones compuestas impiden cruzar estudios", async () => {
   const result = await pool.query<{ count: number }>(
     "SELECT count(*)::int AS count FROM legal_cases",
   );
-  assert.equal(result.rows[0]?.count, 7);
+  assert.equal(result.rows[0]?.count, 500);
+});
+
+test("la carga sintética cubre materias, etapas y fechas en ambos estudios", async () => {
+  const result = await pool.query<{
+    study_id: string;
+    matters: number;
+    stages: number;
+    responsible_cases: number;
+    relevant_dates: number;
+  }>(`
+    SELECT s.id AS study_id,
+      (SELECT count(DISTINCT lc.matter_id)::int FROM legal_cases lc WHERE lc.study_id = s.id) AS matters,
+      (SELECT count(DISTINCT lc.stage_id)::int FROM legal_cases lc WHERE lc.study_id = s.id) AS stages,
+      (SELECT count(DISTINCT cp.case_id)::int FROM case_participations cp WHERE cp.study_id = s.id AND cp.primary = true AND cp.ended_at IS NULL) AS responsible_cases,
+      (SELECT count(*)::int FROM relevant_dates rd WHERE rd.study_id = s.id) AS relevant_dates
+    FROM studies s
+    ORDER BY s.id
+  `);
+
+  for (const study of result.rows) {
+    assert.equal(study.matters, 6);
+    assert.equal(study.stages, 9);
+    assert.equal(study.responsible_cases, 250);
+    assert.ok(study.relevant_dates >= 160);
+  }
+});
+
+test("la carga sintética no contiene correos reales ni RUT válidos", async () => {
+  const clients = await pool.query<{
+    display_name: string;
+    rut_normalized: string;
+    email: string | null;
+  }>("SELECT display_name, rut_normalized, email FROM clients");
+
+  const verifier = (body: string) => {
+    let sum = 0;
+    let multiplier = 2;
+    for (const digit of [...body].reverse()) {
+      sum += Number(digit) * multiplier;
+      multiplier = multiplier === 7 ? 2 : multiplier + 1;
+    }
+    const expected = 11 - (sum % 11);
+    return expected === 11 ? "0" : expected === 10 ? "K" : String(expected);
+  };
+
+  for (const client of clients.rows) {
+    assert.match(client.display_name, /Ficticio/);
+    assert.match(client.email ?? "", /@example\.test$/);
+    if (client.display_name.includes("A-") || client.display_name.includes("B-")) {
+      assert.notEqual(client.rut_normalized.at(-1), verifier(client.rut_normalized.slice(0, -1)));
+    }
+  }
 });
 
 test("solo permite un responsable principal vigente por caso", async () => {
