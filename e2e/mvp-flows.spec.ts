@@ -150,6 +150,22 @@ test("TENANT-01 aísla clientes, casos, usuarios y reportes del segundo estudio"
   await expect(page.getByText("CASO-FICTICIO-001", { exact: true })).toHaveCount(0);
 });
 
+test("VOLUME-01 busca registros dentro de 250 casos por estudio", async ({ page }) => {
+  await expect(page.getByText("Mostrando 250 de 250 casos")).toBeVisible();
+  await page.getByLabel("Buscar casos").fill("DEMO-A-125");
+  await expect(page.getByText("DEMO-A-125", { exact: true })).toBeVisible();
+  await expect(page.getByText("Mostrando 1 de 250 casos")).toBeVisible();
+  await expect(page.getByText("DEMO-B-125", { exact: true })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await login(page, "socio-b@example.test");
+  await expect(page.getByText("Mostrando 250 de 250 casos")).toBeVisible();
+  await page.getByLabel("Buscar casos").fill("DEMO-B-125");
+  await expect(page.getByText("DEMO-B-125", { exact: true })).toBeVisible();
+  await expect(page.getByText("Mostrando 1 de 250 casos")).toBeVisible();
+  await expect(page.getByText("DEMO-A-125", { exact: true })).toHaveCount(0);
+});
+
 for (const account of [
   { identifier: "abogado-a@example.test", role: "Abogado" },
   { identifier: "asistente-a@example.test", role: "Asistente" },

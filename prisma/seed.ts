@@ -1,6 +1,7 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { CatalogType, PrismaClient } from "../src/generated/prisma/client.ts";
 import { INTERNAL_ROLE } from "../src/modules/access/internal-role.ts";
+import { buildSyntheticStudyData } from "./synthetic-data.ts";
 
 const connectionString = process.env.DATABASE_URL;
 
@@ -434,6 +435,53 @@ async function main() {
       reason: "Apoyo ficticio para demostración del Estudio B",
     },
   });
+
+  const catalogIdFor = (
+    catalogs: typeof catalogsA,
+    type: string,
+    code: string,
+  ) => {
+    const result = catalogs.find((item) => item.type === type && item.code === code);
+    if (!result) throw new Error(`Catálogo sintético ausente: ${type}/${code}`);
+    return result.id;
+  };
+
+  const syntheticStudies = [
+    buildSyntheticStudyData({
+      studyIndex: 1,
+      studyId: ids.studyA,
+      studyCode: "A",
+      clientCount: 248,
+      caseCount: 248,
+      clientStart: 3,
+      caseStart: 3,
+      partnerId: ids.partnerA,
+      lawyerIds: [ids.lawyerA, ids.lawyerA2],
+      assistantId: ids.assistantA,
+      catalogId: (type, code) => catalogIdFor(catalogsA, type, code),
+    }),
+    buildSyntheticStudyData({
+      studyIndex: 2,
+      studyId: ids.studyB,
+      studyCode: "B",
+      clientCount: 245,
+      caseCount: 245,
+      clientStart: 6,
+      caseStart: 6,
+      partnerId: ids.partnerB,
+      lawyerIds: [ids.lawyerB],
+      assistantId: ids.assistantB,
+      catalogId: (type, code) => catalogIdFor(catalogsB, type, code),
+    }),
+  ];
+
+  for (const synthetic of syntheticStudies) {
+    await prisma.client.createMany({ data: synthetic.clients, skipDuplicates: true });
+    await prisma.legalCase.createMany({ data: synthetic.legalCases, skipDuplicates: true });
+    await prisma.laborCaseData.createMany({ data: synthetic.laborData, skipDuplicates: true });
+    await prisma.caseParticipation.createMany({ data: synthetic.participations, skipDuplicates: true });
+    await prisma.relevantDate.createMany({ data: synthetic.relevantDates, skipDuplicates: true });
+  }
 }
 
 main()
