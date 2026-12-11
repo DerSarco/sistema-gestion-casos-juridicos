@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { PersistentCase } from "@/modules/cases/domain/persistent-case";
 import { Icon } from "./icons";
+import { DEFAULT_PAGE_SIZE, Pagination, clampPage } from "./pagination";
 import { PageHeading } from "./page-heading";
 
 export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
@@ -11,6 +12,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
   const [clientId, setClientId] = useState("ALL");
   const [responsibleId, setResponsibleId] = useState("ALL");
   const [stageId, setStageId] = useState("ALL");
+  const [page, setPage] = useState(1);
   const uniqueOptions = <K extends "clientId" | "responsibleId" | "stageId">(
     key: K,
     label: "clientName" | "responsible" | "stage",
@@ -32,6 +34,11 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
       ),
     [cases, clientId, lifecycle, query, responsibleId, stageId],
   );
+  const currentPage = clampPage(page, filtered.length);
+  const visibleCases = filtered.slice(
+    (currentPage - 1) * DEFAULT_PAGE_SIZE,
+    currentPage * DEFAULT_PAGE_SIZE,
+  );
   return (
     <>
       <PageHeading
@@ -49,14 +56,14 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
           <span className="sr-only">Buscar casos</span>
           <input
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => { setQuery(event.target.value); setPage(1); }}
             placeholder="Buscar por código, cliente o materia…"
           />
         </label>
         <select
           aria-label="Filtrar por cliente"
           value={clientId}
-          onChange={(event) => setClientId(event.target.value)}
+          onChange={(event) => { setClientId(event.target.value); setPage(1); }}
         >
           <option value="ALL">Todos los clientes</option>
           {uniqueOptions("clientId", "clientName").map(([id, name]) => (
@@ -68,7 +75,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
         <select
           aria-label="Filtrar por responsable"
           value={responsibleId}
-          onChange={(event) => setResponsibleId(event.target.value)}
+          onChange={(event) => { setResponsibleId(event.target.value); setPage(1); }}
         >
           <option value="ALL">Todos los responsables</option>
           {uniqueOptions("responsibleId", "responsible").map(([id, name]) => (
@@ -80,7 +87,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
         <select
           aria-label="Filtrar por etapa"
           value={stageId}
-          onChange={(event) => setStageId(event.target.value)}
+          onChange={(event) => { setStageId(event.target.value); setPage(1); }}
         >
           <option value="ALL">Todas las etapas</option>
           {uniqueOptions("stageId", "stage").map(([id, name]) => (
@@ -92,7 +99,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
         <select
           aria-label="Filtrar por ciclo"
           value={lifecycle}
-          onChange={(event) => setLifecycle(event.target.value)}
+          onChange={(event) => { setLifecycle(event.target.value); setPage(1); }}
         >
           <option value="ALL">Todos</option>
           <option value="ACTIVE">Activos</option>
@@ -112,6 +119,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
             setClientId("ALL");
             setResponsibleId("ALL");
             setStageId("ALL");
+            setPage(1);
           }}
         >
           Limpiar filtros
@@ -139,7 +147,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
                   </tr>
                 </thead>
                 <tbody>
-                  {filtered.map((item) => (
+                  {visibleCases.map((item) => (
                     <tr key={item.id}>
                       <td className="mono">{item.internalCode}</td>
                       <td>{item.clientName}</td>
@@ -168,9 +176,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
                 </tbody>
               </table>
             </div>
-            <footer className="table-footer">
-              Mostrando {filtered.length} de {cases.length} casos
-            </footer>
+            <Pagination page={currentPage} totalItems={filtered.length} totalRecords={cases.length} itemLabel="casos" onPageChange={setPage} />
           </>
         )}
       </section>
