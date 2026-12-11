@@ -52,18 +52,22 @@ test("AUTH-01 protege rutas y elimina la sesión al cerrar", async ({ page }) =>
 test("AUTH-03 cambia perfiles ficticios sin exponer credenciales", async ({ page }) => {
   await login(page);
   const switcher = page.locator(".demo-profile-switcher");
-  await expect(switcher).toContainText("Perfil demo");
-  await switcher.getByLabel("Perfil demo").selectOption({ label: "Abogado Ficticio A · Abogado" });
+  await expect(switcher).toContainText("Estudio Ficticio A");
+  await expect(switcher.locator('optgroup[label="Socio"]')).toHaveCount(1);
+  await expect(switcher.locator('optgroup[label="Abogado"]')).toHaveCount(1);
+  await expect(switcher.locator('optgroup[label="Asistente"]')).toHaveCount(1);
+  await expect(switcher.locator('optgroup[label="Procurador"]')).toHaveCount(1);
+  await switcher.getByLabel("Perfil").selectOption({ label: "Abogado Ficticio A" });
   await switcher.getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong")).toHaveText("Abogado Ficticio A · Abogado");
-  await expect(page.getByLabel("Perfil demo")).toHaveValue("10000000-0000-4000-8000-000000000202");
+  await expect(page.getByLabel("Perfil")).toHaveValue("10000000-0000-4000-8000-000000000202");
   await page.goto("/reportes");
-  await expect(page.getByLabel("Perfil demo")).toHaveValue("10000000-0000-4000-8000-000000000202");
+  await expect(page.getByLabel("Perfil")).toHaveValue("10000000-0000-4000-8000-000000000202");
   await expect(page.getByRole("button", { name: "Exportar CSV" })).toHaveCount(0);
-  await page.locator(".demo-profile-switcher").getByLabel("Perfil demo").selectOption({ label: "Socio Ficticio A · Socio" });
+  await page.locator(".demo-profile-switcher").getByLabel("Perfil").selectOption({ label: "Socio Ficticio A" });
   await page.locator(".demo-profile-switcher").getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong")).toHaveText("Socio Ficticio A · Socio");
-  await expect(page.getByLabel("Perfil demo")).toHaveValue("10000000-0000-4000-8000-000000000201");
+  await expect(page.getByLabel("Perfil")).toHaveValue("10000000-0000-4000-8000-000000000201");
   await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeVisible();
 });
 
@@ -73,7 +77,7 @@ test("AUTH-04 aísla los casos entre dos abogados ficticios", async ({ page }) =
   await expect(page.getByText("CASO-FICTICIO-002", { exact: true })).toHaveCount(0);
   await page.goto("/casos/CASO-FICTICIO-002");
   await expect(page.getByText("Caso no disponible")).toBeVisible();
-  await page.locator(".demo-profile-switcher").getByLabel("Perfil demo").selectOption({ label: "Abogado Ficticio B · Abogado" });
+  await page.locator(".demo-profile-switcher").getByLabel("Perfil").selectOption({ label: "Abogado Ficticio B" });
   await page.locator(".demo-profile-switcher").getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong").filter({ hasText: "Abogado Ficticio B · Abogado" })).toBeVisible();
   await expect(page.getByText("CASO-FICTICIO-002", { exact: true })).toBeVisible();
@@ -101,13 +105,18 @@ test("TENANT-01 aísla clientes, casos, usuarios y reportes del segundo estudio"
   await expect(page.locator(".user strong")).toHaveText("Socio Ficticio B · Socio");
   const studyBSwitcher = page.locator(".demo-profile-switcher");
   await expect(studyBSwitcher.getByRole("option")).toHaveCount(3);
-  await expect(studyBSwitcher).toContainText("Abogado Ficticio Estudio B · Abogado");
-  await expect(studyBSwitcher).toContainText("Asistente Ficticio Estudio B · Asistente");
+  await expect(studyBSwitcher).toContainText("Estudio Ficticio B");
+  await expect(studyBSwitcher.locator('optgroup[label="Socio"]')).toHaveCount(1);
+  await expect(studyBSwitcher.locator('optgroup[label="Abogado"]')).toHaveCount(1);
+  await expect(studyBSwitcher.locator('optgroup[label="Asistente"]')).toHaveCount(1);
+  await expect(studyBSwitcher.locator('optgroup[label="Procurador"]')).toHaveCount(0);
+  await expect(studyBSwitcher).toContainText("Abogado Ficticio Estudio B");
+  await expect(studyBSwitcher).toContainText("Asistente Ficticio Estudio B");
   await expect(studyBSwitcher).not.toContainText("Socio Ficticio A");
-  await studyBSwitcher.getByLabel("Perfil demo").selectOption({ label: "Asistente Ficticio Estudio B · Asistente" });
+  await studyBSwitcher.getByLabel("Perfil").selectOption({ label: "Asistente Ficticio Estudio B" });
   await studyBSwitcher.getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong")).toHaveText("Asistente Ficticio Estudio B · Asistente");
-  await page.locator(".demo-profile-switcher").getByLabel("Perfil demo").selectOption({ label: "Socio Ficticio B · Socio" });
+  await page.locator(".demo-profile-switcher").getByLabel("Perfil").selectOption({ label: "Socio Ficticio B" });
   await page.locator(".demo-profile-switcher").getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong")).toHaveText("Socio Ficticio B · Socio");
 
