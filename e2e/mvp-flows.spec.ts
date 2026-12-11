@@ -125,8 +125,11 @@ test("TENANT-01 aísla clientes, casos, usuarios y reportes del segundo estudio"
   await expect(page.getByText("Caso no disponible")).toBeVisible();
 
   await page.goto("/clientes");
+  await page.getByLabel("Buscar clientes").fill("Cliente Ficticio B — Aurora");
   await expect(page.getByText("Cliente Ficticio B — Aurora", { exact: true })).toBeVisible();
+  await page.getByLabel("Buscar clientes").fill("Cliente Ficticio B — Faro");
   await expect(page.getByText("Cliente Ficticio B — Faro", { exact: true })).toBeVisible();
+  await page.getByLabel("Buscar clientes").fill("Cliente Ficticio 01");
   await expect(page.getByText("Cliente Ficticio 01", { exact: true })).toHaveCount(0);
 
   await page.goto("/usuarios");
@@ -277,7 +280,7 @@ test("MVP-07 y MVP-08 buscan, validan, crean y editan con persistencia", async (
   await page.getByLabel(/Nombre completo/).fill(updatedClientName);
   await page.getByRole("button", { name: "Guardar cliente" }).click();
   await expect(page.getByText(updatedClientName)).toBeVisible();
-  await expect(page.getByText(/Mostrando \d+ de \d+ clientes/)).toBeVisible();
+  await expect(page.getByText(/Mostrando \d+–\d+ de \d+ clientes/)).toBeVisible();
   const updatedRow = page
     .getByRole("row")
     .filter({ hasText: updatedClientName });
