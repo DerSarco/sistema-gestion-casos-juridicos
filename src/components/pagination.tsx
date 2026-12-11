@@ -1,6 +1,6 @@
 "use client";
 
-export const DEFAULT_PAGE_SIZE = 25;
+export const DEFAULT_PAGE_SIZE = 11;
 
 export function getPageCount(totalItems: number, pageSize = DEFAULT_PAGE_SIZE) {
   return Math.max(1, Math.ceil(totalItems / pageSize));
