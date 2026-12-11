@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { createSessionValue, isDemoProfileSwitcherEnabled, requirePartner, requireSelfAssignment, toDemoProfileOption, verifySessionValue } from "./server-actor";
+import { createSessionValue, groupDemoProfilesByRole, isDemoProfileSwitcherEnabled, requirePartner, requireSelfAssignment, toDemoProfileOption, verifySessionValue } from "./server-actor";
 import { INTERNAL_ROLE, type InternalRoleName } from "@/modules/access/internal-role";
 
 process.env.SESSION_SECRET = "test-session".padEnd(32, "x");
-const actor = (role: InternalRoleName) => ({ id: "actor", studyId: "study", role, displayName: "Usuario" });
+const actor = (role: InternalRoleName) => ({ id: "actor", studyId: "study", studyName: "Estudio Ficticio", role, displayName: "Usuario" });
 
 describe("requirePartner", () => {
   it("permite acciones elevadas al perfil Socio", () => {
@@ -54,5 +54,18 @@ describe("selector de perfiles ficticios", () => {
 
   it("preserva la identidad interna de la cuenta seleccionable", () => {
     expect(toDemoProfileOption({ id: "user-b", displayName: "Abogado Estudio B", role: { name: "Abogado" } })?.id).toBe("user-b");
+  });
+
+  it("agrupa únicamente los roles presentes y respeta el orden canónico", () => {
+    const profiles = [
+      { id: "assistant", displayName: "Asistente B", role: INTERNAL_ROLE.ASSISTANT },
+      { id: "partner", displayName: "Socio B", role: INTERNAL_ROLE.PARTNER },
+      { id: "lawyer", displayName: "Abogado B", role: INTERNAL_ROLE.LAWYER },
+    ];
+    expect(groupDemoProfilesByRole(profiles)).toEqual([
+      { role: INTERNAL_ROLE.PARTNER, profiles: [profiles[1]] },
+      { role: INTERNAL_ROLE.LAWYER, profiles: [profiles[2]] },
+      { role: INTERNAL_ROLE.ASSISTANT, profiles: [profiles[0]] },
+    ]);
   });
 });

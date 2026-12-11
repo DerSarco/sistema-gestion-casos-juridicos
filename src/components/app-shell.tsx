@@ -1,12 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "./icons";
-import { getServerActor, isDemoProfileSwitcherEnabled, listDemoProfilesForStudy, logoutAction, switchDemoProfileAction } from "@/infrastructure/auth/server-actor";
+import { getServerActor, groupDemoProfilesByRole, isDemoProfileSwitcherEnabled, listDemoProfilesForStudy, logoutAction, switchDemoProfileAction } from "@/infrastructure/auth/server-actor";
 import { isPartnerRole } from "@/modules/access/internal-role";
 
 export async function AppShell({ active, children }: { active: "cases" | "clients" | "reports" | "users"; children: ReactNode }) {
   const actor = await getServerActor();
   const demoProfiles = isDemoProfileSwitcherEnabled() ? await listDemoProfilesForStudy(actor.studyId) : [];
+  const demoProfileGroups = groupDemoProfilesByRole(demoProfiles);
   const returnTo = active === "clients" ? "/clientes" : active === "reports" ? "/reportes" : active === "users" ? "/usuarios" : "/casos";
   return (
     <div className="app-shell">
@@ -30,9 +31,14 @@ export async function AppShell({ active, children }: { active: "cases" | "client
             {isDemoProfileSwitcherEnabled() && demoProfiles.length > 0 && (
               <form className="demo-profile-switcher" action={switchDemoProfileAction}>
                 <input type="hidden" name="returnTo" value={returnTo} />
-                <label htmlFor="demo-role">Perfil demo</label>
+                <span className="demo-study-name">{actor.studyName}</span>
+                <label htmlFor="demo-role">Perfil</label>
                 <select key={actor.id} id="demo-role" name="targetUserId" defaultValue={actor.id} aria-describedby="demo-profile-note">
-                  {demoProfiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.displayName} · {profile.role}</option>)}
+                  {demoProfileGroups.map((group) => (
+                    <optgroup key={group.role} label={group.role}>
+                      {group.profiles.map((profile) => <option key={profile.id} value={profile.id}>{profile.displayName}</option>)}
+                    </optgroup>
+                  ))}
                 </select>
                 <button type="submit">Cambiar</button>
                 <span id="demo-profile-note" className="sr-only">Función exclusiva del entorno de demostración</span>

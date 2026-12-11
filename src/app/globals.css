@@ -71,6 +71,7 @@ h2 { font-size: 1.1rem; }
 .topbar { min-height: 58px; display: flex; align-items: center; justify-content: space-between; padding: .65rem 2rem; border-bottom: 1px solid var(--border); background: var(--surface); color: #475467; }
 .topbar-actions { display: flex; align-items: center; gap: 1rem; }
 .demo-profile-switcher { display: flex; align-items: center; gap: .45rem; padding: .35rem .45rem .35rem .7rem; border: 1px solid #b9dfe2; border-radius: 9px; background: #eef9fa; }
+.demo-study-name { max-width: 170px; overflow: hidden; color: var(--ink); font-size: .72rem; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
 .demo-profile-switcher label { color: var(--teal); font-size: .72rem; font-weight: 800; letter-spacing: .035em; text-transform: uppercase; }
 .demo-profile-switcher select { min-height: 34px; padding: 0 .55rem; border: 1px solid #b8cbd0; border-radius: 6px; background: #fff; color: var(--ink); }
 .demo-profile-switcher button { min-height: 34px; padding: 0 .7rem; border: 0; border-radius: 6px; background: var(--teal); color: #fff; font-size: .78rem; font-weight: 750; }
