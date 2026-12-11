@@ -125,8 +125,11 @@ test("TENANT-01 aísla clientes, casos, usuarios y reportes del segundo estudio"
   await expect(page.getByText("Caso no disponible")).toBeVisible();
 
   await page.goto("/clientes");
+  await page.getByLabel("Buscar clientes").fill("Cliente Ficticio B — Aurora");
   await expect(page.getByText("Cliente Ficticio B — Aurora", { exact: true })).toBeVisible();
+  await page.getByLabel("Buscar clientes").fill("Cliente Ficticio B — Faro");
   await expect(page.getByText("Cliente Ficticio B — Faro", { exact: true })).toBeVisible();
+  await page.getByLabel("Buscar clientes").fill("Cliente Ficticio 01");
   await expect(page.getByText("Cliente Ficticio 01", { exact: true })).toHaveCount(0);
 
   await page.goto("/usuarios");
@@ -151,18 +154,25 @@ test("TENANT-01 aísla clientes, casos, usuarios y reportes del segundo estudio"
 });
 
 test("VOLUME-01 busca registros dentro de 250 casos por estudio", async ({ page }) => {
-  await expect(page.getByText("Mostrando 250 de 250 casos")).toBeVisible();
+  await expect(page.getByText("Mostrando 1–25 de 250 casos")).toBeVisible();
+  await page.getByRole("button", { name: "Página 2" }).click();
+  await expect(page.getByText("Mostrando 26–50 de 250 casos")).toBeVisible();
   await page.getByLabel("Buscar casos").fill("DEMO-A-125");
   await expect(page.getByText("DEMO-A-125", { exact: true })).toBeVisible();
-  await expect(page.getByText("Mostrando 1 de 250 casos")).toBeVisible();
+  await expect(page.getByText("Mostrando 1–1 de 1 casos filtrados (250 en el estudio)")).toBeVisible();
   await expect(page.getByText("DEMO-B-125", { exact: true })).toHaveCount(0);
+
+  await page.goto("/clientes");
+  await expect(page.getByText("Mostrando 1–25 de 250 clientes")).toBeVisible();
+  await page.getByRole("button", { name: "Página siguiente" }).click();
+  await expect(page.getByText("Mostrando 26–50 de 250 clientes")).toBeVisible();
 
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await login(page, "socio-b@example.test");
-  await expect(page.getByText("Mostrando 250 de 250 casos")).toBeVisible();
+  await expect(page.getByText("Mostrando 1–25 de 250 casos")).toBeVisible();
   await page.getByLabel("Buscar casos").fill("DEMO-B-125");
   await expect(page.getByText("DEMO-B-125", { exact: true })).toBeVisible();
-  await expect(page.getByText("Mostrando 1 de 250 casos")).toBeVisible();
+  await expect(page.getByText("Mostrando 1–1 de 1 casos filtrados (250 en el estudio)")).toBeVisible();
   await expect(page.getByText("DEMO-A-125", { exact: true })).toHaveCount(0);
 });
 
@@ -270,7 +280,7 @@ test("MVP-07 y MVP-08 buscan, validan, crean y editan con persistencia", async (
   await page.getByLabel(/Nombre completo/).fill(updatedClientName);
   await page.getByRole("button", { name: "Guardar cliente" }).click();
   await expect(page.getByText(updatedClientName)).toBeVisible();
-  await expect(page.getByText(/Mostrando \d+ de \d+ clientes/)).toBeVisible();
+  await expect(page.getByText(/Mostrando \d+–\d+ de \d+ clientes/)).toBeVisible();
   const updatedRow = page
     .getByRole("row")
     .filter({ hasText: updatedClientName });
