@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canExportCaseReport,
   INTERNAL_ROLE,
   isLawyerRole,
   isPartnerRole,
@@ -31,5 +32,12 @@ describe("perfiles internos canónicos", () => {
     expect(isPartnerRole(INTERNAL_ROLE.LAWYER)).toBe(false);
     expect(isLawyerRole(INTERNAL_ROLE.LAWYER)).toBe(true);
     expect(parseInternalRole("socio-root")).toBeNull();
+  });
+
+  it("permite exportar reportes solo a Socio y Abogado", () => {
+    expect(canExportCaseReport(INTERNAL_ROLE.PARTNER)).toBe(true);
+    expect(canExportCaseReport(INTERNAL_ROLE.LAWYER)).toBe(true);
+    expect(canExportCaseReport(INTERNAL_ROLE.ASSISTANT)).toBe(false);
+    expect(canExportCaseReport(INTERNAL_ROLE.PROCURATOR)).toBe(false);
   });
 });

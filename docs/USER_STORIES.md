@@ -306,8 +306,14 @@ Escenario: Exportar un reporte mínimo como Socio
   Entonces recibe un CSV de campos operativos minimizados
   Y la exportación queda asociada con su usuario sin almacenar el contenido
 
+Escenario: Exportar los casos propios como Abogado
+  Dado que el usuario posee perfil Abogado
+  Cuando solicita exportar casos
+  Entonces recibe un CSV limitado a los casos donde participa activamente
+  Y no obtiene casos de otros abogados ni de otro estudio
+
 Escenario: Rechazar una exportación sin permiso
-  Dado que el usuario posee perfil Abogado, Asistente o Procurador
+  Dado que el usuario posee perfil Asistente o Procurador
   Cuando solicita directamente la exportación
   Entonces el servidor rechaza la operación
   Y no expone información de casos

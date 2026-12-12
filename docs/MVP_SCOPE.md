@@ -77,7 +77,8 @@ autorizadas. Estas capacidades pertenecen al alcance general del producto, pero
 no forman parte de la aceptación ni del porcentaje funcional del MVP actual.
 
 El issue #87 implementa esta extensión mediante agregados limitados al estudio y
-un CSV mínimo exclusivo de `Socio`, autorizado y auditado. La especificación se
+un CSV mínimo autorizado para `Socio` y `Abogado`, auditado y limitado para el
+Abogado a sus participaciones activas. La especificación se
 encuentra en `docs/V1_REPORTS.md`; su incorporación no altera el 100 % ya
 alcanzado por los seis paquetes del MVP.
 
