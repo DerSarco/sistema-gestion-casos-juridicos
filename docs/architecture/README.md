@@ -54,13 +54,15 @@ caso de uso.
 
 ## Entornos y datos
 
-El milestone v0.2 utiliza un repositorio temporal en memoria y fixtures
-ficticios para ejecutar el flujo sin credenciales. El adaptador PostgreSQL y su
-migración se preparan en paralelo. La sustitución del repositorio no debe cambiar
-los casos de uso ni las reglas de dominio.
+El milestone v0.2 utilizó un repositorio temporal en memoria y fixtures
+ficticios para ejecutar el flujo sin credenciales. La versión vigente utiliza
+PostgreSQL, sesiones firmadas y credenciales individuales para las cuentas
+creadas desde la interfaz; las identidades sembradas conservan un acceso externo
+exclusivo de demostración. La sustitución del repositorio no cambió los casos de
+uso ni las reglas de dominio.
 
-Hasta implementar y verificar autenticación, autorización y la puerta de datos
-reales, la aplicación:
+Aunque autenticación y autorización están implementadas, hasta aprobar la puerta
+de datos reales la aplicación:
 
 - solo se ejecuta localmente o en un Preview controlado;
 - muestra de forma visible que contiene datos ficticios;

@@ -6,6 +6,8 @@ export async function loginAction(_previous: LoginState, data: FormData): Promis
   const identifier = String(data.get("identifier") ?? "").trim().toLocaleLowerCase("es-CL"); const password = String(data.get("password") ?? "");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier)) return { status: "error", message: "Ingrese un correo electrónico válido.", identifier };
   if (!password) return { status: "error", message: "Ingrese la contraseña.", identifier };
-  if (!(await loginWithInternalAccount(identifier, password))) return { status: "error", message: "Las credenciales no son válidas o la cuenta está inactiva.", identifier };
+  const actor = await loginWithInternalAccount(identifier, password);
+  if (!actor) return { status: "error", message: "Las credenciales no son válidas o la cuenta está inactiva.", identifier };
+  if (actor.mustChangePassword) redirect("/cambiar-contrasena");
   redirect("/casos");
 }

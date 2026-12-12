@@ -1,8 +1,8 @@
 # Historias de usuario priorizadas del MVP
 
-**Versión:** 1.3
+**Versión:** 1.4
 
-**Fecha:** 2026-11-11
+**Fecha:** 2026-12-12
 
 **Issue de origen:** #51
 
@@ -29,6 +29,12 @@ Escenario: Rechazo de credenciales inválidas
   Cuando ingresa credenciales inválidas
   Entonces el sistema rechaza el acceso
   Y no revela si una cuenta específica existe
+
+Escenario: Reemplazar una contraseña temporal
+  Dado que un usuario interno ingresa por primera vez con la contraseña temporal de su cuenta
+  Cuando define y confirma una contraseña personal que cumple la política
+  Entonces el sistema deja de aceptar la contraseña temporal
+  Y habilita el acceso a las funciones autorizadas para su perfil
 ```
 
 Trazabilidad: `MVP-01`, RF-001, RNF-001, RNF-002, RNF-004.
@@ -75,7 +81,23 @@ Escenario: Crear un usuario interno
   Dado que el Socio mantiene una sesión vigente
   Cuando registra nombre, identificador de acceso y rol válido
   Entonces el usuario queda activo dentro del mismo estudio
+  Y el sistema muestra una contraseña temporal una sola vez
+  Y exige reemplazarla en el primer ingreso
   Y la creación queda auditada
+
+Escenario: Reiniciar la contraseña de un usuario no Socio
+  Dado que el Socio mantiene una sesión vigente
+  Y el usuario pertenece al mismo estudio y no posee perfil Socio
+  Cuando el Socio solicita reiniciar su contraseña
+  Entonces el sistema invalida la contraseña anterior
+  Y muestra una nueva contraseña temporal una sola vez
+  Y exige reemplazarla en el próximo ingreso
+
+Escenario: Impedir el reinicio administrativo de otro Socio
+  Dado que existe otro usuario con perfil Socio
+  Cuando el Socio intenta reiniciar su contraseña desde la administración
+  Entonces el servidor rechaza la operación
+  Y no modifica su credencial
 
 Escenario: Aislar casos entre abogados
   Dado que dos abogados poseen casos distintos
@@ -88,7 +110,7 @@ Escenario: Rechazar administración sin privilegios
   Entonces el servidor rechaza la operación sin modificar datos
 ```
 
-Trazabilidad: RF-001, RF-012, RNF-001, RNF-002, #115.
+Trazabilidad: RF-001, RF-012, RNF-001, RNF-002, #115, #163.
 
 ## HU-03 — Registrar o editar un caso
 

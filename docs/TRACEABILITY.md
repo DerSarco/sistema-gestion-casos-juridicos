@@ -1,10 +1,10 @@
 # Matriz de trazabilidad del MVP
 
-**Versión:** 1.6
+**Versión:** 1.7
 
-**Fecha:** 2026-12-08
+**Fecha:** 2026-12-12
 
-**Issues de revisión:** #61, #68, #74, #78 a #85, #146
+**Issues de revisión:** #61, #68, #74, #78 a #85, #146, #163
 
 ## Criterio
 
@@ -16,8 +16,8 @@ no constituyen deuda, incumplimiento ni criterio de aceptación de esta iteraci�
 
 | Historia | Vista | Resultado verificable | RF | RNF principales | Issue de diseño |
 |---|---|---|---|---|---|
-| HU-01 | MVP-01 Inicio de sesión | Acceso interno sin registro público | RF-001 | RNF-001, RNF-002, RNF-004 | #85 |
-| HU-09 | Administración interna | Crear y gestionar usuarios solo como Socio; aislar casos por Abogado | RF-001, RF-012 | RNF-001, RNF-002, RNF-004 | #115 |
+| HU-01 | MVP-01 Inicio de sesión | Acceso interno sin registro público; cambio obligatorio de credencial temporal | RF-001 | RNF-001, RNF-002, RNF-004 | #85, #163 |
+| HU-09 | Administración interna | Crear y gestionar usuarios solo como Socio; reiniciar credenciales de usuarios no Socio; aislar casos por Abogado | RF-001, RF-012 | RNF-001, RNF-002, RNF-004 | #115, #163 |
 | HU-02 | MVP-02 Casos | Buscar y filtrar por atributos, procedimiento, próxima fecha y archivo; ordenar sin prioridad subjetiva | RF-010 | RNF-001, RNF-007 | #78, #82 |
 | HU-03 | MVP-03 Formulario de caso | Registrar o editar caso con bloque común y campos condicionales según materia y etapa | RF-004, RF-005, RF-007 | RNF-006, RNF-008 | #78, #79, #81 |
 | HU-04 | MVP-04 Ficha del caso | Consultar ficha e historial; archivar o reactivar exclusivamente como Socio | RF-004, RF-006, RF-009 | RNF-001, RNF-003 | #81, #83 |
@@ -30,8 +30,8 @@ no constituyen deuda, incumplimiento ni criterio de aceptación de esta iteraci�
 
 | RF | Fuente | Verificación prevista | Estado real al 2026-11-11 |
 |---|---|---|---|
-| RF-001 | ALC-01; HU-01 | Acceso válido e inválido sin registro público | Implementado y verificado en #85 con cuentas activas, sesión firmada y cierre de sesión |
-| RF-012 | ALC-01; HU-09 | Gestión reversible de usuarios y alcance por participación | Implementado y verificado en #115 |
+| RF-001 | ALC-01; HU-01 | Acceso válido e inválido sin registro público; credencial temporal con cambio obligatorio | Implementado en #85 y reforzado en #163 con hash individual para cuentas nuevas |
+| RF-012 | ALC-01; HU-09 | Gestión reversible de usuarios, reinicio restringido de credenciales y alcance por participación | Implementado en #115 y reforzado en #163 |
 | RF-002 | ALC-02; HU-08; #78 | Campos mínimos validados y ciclo reversible exclusivo de Socio | Implementado y verificado en #80 y #85 |
 | RF-003 | ALC-02; HU-07, HU-08; #78 | Búsqueda, actividad y advertencia no bloqueante por nombre y origen | Implementado y verificado en #80 |
 | RF-004 | ALC-03; HU-03, HU-04; #78, #79 | Mínimos comunes y condicionales por materia; archivo reversible exclusivo de Socio | Implementado y verificado en #81 y #85 |
@@ -92,6 +92,7 @@ integrada y ejecutada.
 | Consolidación v0.6.0 | RF-001 a RF-012; RNF-001 a RNF-010; CU-009 | Regresión completa, documentación reproducible y corrección normativa | Issue #131; `ACCEPTANCE_v0.6.0.md` | Pre-release académico; #86 mantiene pendiente la aceptación externa |
 | Endurecimiento v0.7.0 | RF-001, RF-006, RF-010, RF-012; RNF-001, RNF-002, RNF-004, RNF-006 | Roles canónicos con rechazo por defecto, identificador global y aislamiento de dos estudios ficticios | Issue #137; 59 rápidas, 9 PostgreSQL y 20 Playwright | Verificado técnicamente; no habilita datos reales |
 | Carga y aceptación v1.0 | Objetivo general, OE-03, OE-04; RF-001 a RF-012; RNF-001 a RNF-010 | 250 clientes y 250 casos ficticios por estudio, seed idempotente, prueba de volumen y protocolo de doce escenarios para los socios | Issue #146; `ACCEPTANCE_PARTNERS_v1.0.md` | Evidencia técnica disponible; ejecución y decisión externa continúan en #86 |
+| Credenciales individuales v1.0 | RF-001, RF-012; HU-01, HU-09; RNF-001, RNF-002, RNF-003 | Contraseña temporal, cambio obligatorio, reinicio por Socio solo para usuarios no Socio del mismo estudio y auditoría sin secretos | Issue #163; 80 rápidas, 13 PostgreSQL y 23 Playwright | Verificado técnicamente; aceptación externa continúa en #86 |
 | Validación del corte v0.5.0 | RF-001 a RF-011; RNF-001 a RNF-010 | Base nueva, regresión completa, build y capturas con datos ficticios | Issue #86; `ACCEPTANCE_v0.5.0.md`; evidencia visual anonimizada | Validación técnica completa; aceptación de los socios pendiente |
 | Ocho pantallas de Stitch implementadas | HU-01 a HU-08; RNF-004, RNF-007, RNF-008 | Ocho rutas, navegación, revisión visual de escritorio y móvil, build y prueba estructural | #72 | Evidencia visual implementada; no suma porcentaje funcional sin persistencia y aceptación |
 | Flujos temporales de las ocho pantallas | HU-01 a HU-08; RNF-007 a RNF-010 | 16 pruebas unitarias y 7 Playwright: validaciones, creación y edición en memoria, filtros, modales accesibles y tres viewports | PR #75, issue #74 | Evidencia temporal integrada; mantiene 0 % funcional aceptado sin persistencia, autorización y aceptación |

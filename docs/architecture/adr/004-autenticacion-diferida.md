@@ -38,3 +38,13 @@ de distribución y ciclo de vida se verifican en servidor, además de ocultarse 
 la interfaz cuando no corresponden. Esta implementación sigue siendo de
 preproducción: no autoriza el uso de datos reales ni reemplaza la puerta jurídica,
 técnica y organizacional de la versión 1.
+
+## Evolución del issue #163
+
+Las cuentas creadas desde la interfaz ya no dependen de la contraseña compartida
+de demostración. El sistema genera una contraseña temporal individual, almacena
+únicamente su hash `scrypt` y obliga a reemplazarla en el primer ingreso. Un
+Socio puede reiniciar credenciales de usuarios no Socio del mismo estudio; no
+puede reiniciar las de otro Socio. Las identidades ficticias del seed conservan
+la variable externa para facilitar la demostración y deben retirarse antes de
+cualquier operación real.
