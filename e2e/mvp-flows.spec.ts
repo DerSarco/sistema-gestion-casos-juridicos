@@ -185,6 +185,58 @@ test("VOLUME-01 busca registros dentro de 250 casos por estudio", async ({ page 
   await expect(page.getByText("DEMO-A-125", { exact: true })).toHaveCount(0);
 });
 
+test("RESP-01 mantiene las vistas principales dentro del viewport móvil", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const captureEvidence = process.env.CAPTURE_MOBILE_EVIDENCE === "true";
+
+  const expectNoDocumentOverflow = async () => {
+    const dimensions = await page.evaluate(() => ({
+      viewport: window.innerWidth,
+      html: document.documentElement.scrollWidth,
+      body: document.body.scrollWidth,
+    }));
+    expect(dimensions.html).toBeLessThanOrEqual(dimensions.viewport);
+    expect(dimensions.body).toBeLessThanOrEqual(dimensions.viewport);
+  };
+
+  await page.goto("/casos");
+  await expect(page.getByRole("link", { name: "Casos" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+  await expect(page.getByText("Mostrando 1–11 de 250 casos")).toBeVisible();
+  await expect(page.locator(".demo-profile-switcher")).toContainText("Estudio Ficticio A");
+  await expectNoDocumentOverflow();
+  expect(await page.locator(".table-scroll").evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+  if (captureEvidence) await page.screenshot({ path: "docs/evidence/v1.0/mobile-01-casos.png", fullPage: true });
+
+  for (const [route, name] of [["/clientes", "clientes"], ["/reportes", "reportes"], ["/usuarios", "usuarios"]] as const) {
+    await page.goto(route);
+    await expectNoDocumentOverflow();
+    if (route === "/clientes") {
+      expect(await page.locator(".table-scroll").evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    }
+    if (captureEvidence) await page.screenshot({ path: `docs/evidence/v1.0/mobile-${name}.png`, fullPage: true });
+  }
+
+  await expect(page.getByRole("heading", { name: "Usuarios internos" })).toBeVisible();
+
+  for (const [route, name] of [["/casos/CASO-FICTICIO-001", "ficha-caso"], ["/casos/nuevo", "nuevo-caso"], ["/clientes/nuevo", "nuevo-cliente"]] as const) {
+    await page.goto(route);
+    await expectNoDocumentOverflow();
+    if (captureEvidence) await page.screenshot({ path: `docs/evidence/v1.0/mobile-${name}.png`, fullPage: true });
+  }
+});
+
+test("RESP-02 conserva el fondo de la navegación lateral en páginas largas", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/casos");
+  const shellBackground = await page.locator(".app-shell").evaluate((element) => getComputedStyle(element).backgroundImage);
+  expect(shellBackground).toContain("linear-gradient");
+  await expect(page.getByRole("button", { name: "Cerrar sesión" })).toBeVisible();
+  if (process.env.CAPTURE_MOBILE_EVIDENCE === "true") {
+    await page.screenshot({ path: "docs/evidence/v1.0/desktop-casos-sidebar.png", fullPage: true });
+  }
+});
+
 for (const account of [
   { identifier: "abogado-a@example.test", role: "Abogado" },
   { identifier: "asistente-a@example.test", role: "Asistente" },
