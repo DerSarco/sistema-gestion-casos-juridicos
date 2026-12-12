@@ -411,9 +411,10 @@ judicial externa.
 
 El issue #87 incorpora, sin modificar los once RF ni el porcentaje del MVP, una
 consulta de carga por responsable y distribuciones por etapa y estado. Los cuatro
-perfiles pueden consultar los agregados de su propio estudio. Solo `Socio` puede
-exportar un CSV minimizado con código interno, materia, etapa, estado, ciclo,
-responsable y próxima fecha relevante registrada. La exportación se autoriza en
+perfiles pueden consultar los agregados de su propio estudio. `Socio` puede
+exportar el reporte completo del estudio y cada `Abogado` únicamente los casos
+en los que participa activamente. El CSV minimizado contiene código interno,
+materia, etapa, estado, ciclo, responsable y próxima fecha relevante registrada. La exportación se autoriza en
 servidor, se audita sin almacenar su contenido y excluye datos de identidad,
 contacto y antecedentes laborales. Su especificación detallada se conserva en
 `docs/V1_REPORTS.md`.

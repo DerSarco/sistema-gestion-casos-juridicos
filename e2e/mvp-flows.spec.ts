@@ -63,7 +63,7 @@ test("AUTH-03 cambia perfiles ficticios sin exponer credenciales", async ({ page
   await expect(page.getByLabel("Perfil")).toHaveValue("10000000-0000-4000-8000-000000000202");
   await page.goto("/reportes");
   await expect(page.getByLabel("Perfil")).toHaveValue("10000000-0000-4000-8000-000000000202");
-  await expect(page.getByRole("button", { name: "Exportar CSV" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeVisible();
   await page.locator(".demo-profile-switcher").getByLabel("Perfil").selectOption({ label: "Socio Ficticio A" });
   await page.locator(".demo-profile-switcher").getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong")).toHaveText("Socio Ficticio A · Socio");
@@ -238,7 +238,6 @@ test("RESP-02 conserva el fondo de la navegación lateral en páginas largas", a
 });
 
 for (const account of [
-  { identifier: "abogado-a@example.test", role: "Abogado" },
   { identifier: "asistente-a@example.test", role: "Asistente" },
   { identifier: "procurador-a@example.test", role: "Procurador" },
 ]) {
@@ -276,6 +275,20 @@ for (const account of [
     expect(await response.text()).not.toContain("CASO-FICTICIO-001");
   });
 }
+
+test("AUTH-06 permite al Abogado exportar solo sus casos", async ({ page }) => {
+  await login(page, "abogado-a@example.test");
+  await page.goto("/reportes");
+  await expect(page.getByRole("button", { name: "Exportar CSV" })).toBeVisible();
+  const response = await page.request.post("/reportes/exportar");
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("text/csv");
+  const csv = await response.text();
+  expect(csv).toContain("CASO-FICTICIO-001");
+  expect(csv).not.toContain("CASO-FICTICIO-002");
+  expect(csv).not.toContain("CASO-B-AURORA-001");
+  expect(csv).not.toMatch(/RUT|correo|teléfono|Cliente Ficticio/i);
+});
 
 test("V1-01 consulta carga y exporta un CSV minimizado como Socio", async ({
   page,

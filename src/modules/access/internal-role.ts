@@ -36,3 +36,7 @@ export function isPartnerRole(role: InternalRoleName): boolean {
 export function isLawyerRole(role: InternalRoleName): boolean {
   return role === INTERNAL_ROLE.LAWYER;
 }
+
+export function canExportCaseReport(role: InternalRoleName): boolean {
+  return isPartnerRole(role) || isLawyerRole(role);
+}
