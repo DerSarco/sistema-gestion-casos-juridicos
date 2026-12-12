@@ -1,7 +1,7 @@
 # Reportes y exportaciones autorizadas de la versión 1
 
 **Fecha:** 2026-11-12  
-**Issues:** #87, #109
+**Issues:** #87, #109, #160
 **Estado:** implementado para preproducción con datos ficticios
 
 ## Finalidad y alcance
@@ -25,7 +25,9 @@ ratificación durante la aceptación de la versión 1.
 
 ## Exportación mínima
 
-Solo el perfil `Socio` puede generar el CSV. El archivo incluye exclusivamente:
+El perfil `Socio` puede generar el CSV completo de su estudio. Cada `Abogado`
+puede generar el mismo formato, limitado en el servidor a los casos donde posee
+una participación activa. El archivo incluye exclusivamente:
 
 - código interno del caso;
 - materia;
@@ -44,7 +46,10 @@ interpretar como fórmula.
 
 - Los cuatro perfiles pueden consultar agregados del mismo estudio porque ya
   poseen permiso de consulta de sus casos internos.
-- Solo `Socio` visualiza y ejecuta la exportación.
+- `Socio` visualiza y ejecuta la exportación completa del estudio.
+- `Abogado` visualiza y ejecuta una exportación limitada a sus participaciones
+  activas.
+- `Asistente` y `Procurador` no pueden exportar.
 - El servidor vuelve a comprobar sesión, rol activo y `studyId`; ocultar el botón
   no constituye la autorización.
 - Cada exportación registra actor, momento, formato y cantidad de filas. El
@@ -77,8 +82,14 @@ Escenario: Exportar un reporte mínimo como Socio
   Entonces recibe un CSV con campos operativos minimizados
   Y el sistema registra la exportación sin guardar su contenido
 
+Escenario: Exportar un reporte propio como Abogado
+  Dado un Abogado autenticado
+  Cuando solicita la exportación de casos
+  Entonces recibe un CSV limitado a los casos donde participa activamente
+  Y no obtiene casos de otros abogados ni de otro estudio
+
 Escenario: Rechazar una exportación no autorizada
-  Dado un Abogado, Asistente o Procurador autenticado
+  Dado un Asistente o Procurador autenticado
   Cuando solicita directamente la exportación
   Entonces el servidor responde con rechazo
   Y no incluye información de casos en la respuesta

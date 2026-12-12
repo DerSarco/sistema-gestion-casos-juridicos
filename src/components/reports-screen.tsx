@@ -30,7 +30,8 @@ export function ReportsScreen({
         <strong>Reporte operativo minimizado</strong>
         <span>
           No incluye RUT, contacto, antecedentes laborales ni conexión con la
-          OJV. Solo el perfil Socio puede exportar y la acción queda auditada.
+          OJV. El Socio exporta el estudio completo y cada Abogado únicamente
+          sus casos asignados. Toda exportación queda auditada.
         </span>
       </aside>
       <form className="report-filters card" method="get">

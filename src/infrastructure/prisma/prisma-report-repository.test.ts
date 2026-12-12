@@ -34,6 +34,22 @@ function repository() {
   };
 }
 
+function lawyerRepository() {
+  const findMany = vi.fn().mockResolvedValue([record]);
+  const create = vi.fn().mockResolvedValue({});
+  const database = {
+    legalCase: { findMany },
+    auditEvent: { create },
+  } as unknown as ConstructorParameters<typeof PrismaReportRepository>[0];
+  return {
+    repository: new PrismaReportRepository(database, studyId, {
+      id: actorId,
+      role: "Abogado",
+    }),
+    findMany,
+  };
+}
+
 describe("PrismaReportRepository", () => {
   it("calcula carga únicamente con casos del estudio", async () => {
     const context = repository();
@@ -77,5 +93,20 @@ describe("PrismaReportRepository", () => {
         protectedValue: { format: "CSV", rowCount: 1 },
       }),
     });
+  });
+
+  it("limita la exportación del Abogado a su participación activa y su estudio", async () => {
+    const context = lawyerRepository();
+    await context.repository.exportRows(actorId);
+    expect(context.findMany).toHaveBeenCalledWith(
+      expect.objectContaining({
+        where: {
+          studyId,
+          participations: {
+            some: { participantId: actorId, endedAt: null },
+          },
+        },
+      }),
+    );
   });
 });
