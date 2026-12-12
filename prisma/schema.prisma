@@ -89,6 +89,8 @@ model User {
   roleId                 String              @map("role_id") @db.Uuid
   displayName            String              @map("display_name")
   accessIdentifier       String              @unique @map("access_identifier")
+  passwordHash           String?             @map("password_hash")
+  mustChangePassword     Boolean             @default(false) @map("must_change_password")
   status                 UserStatus          @default(ACTIVE)
   createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)

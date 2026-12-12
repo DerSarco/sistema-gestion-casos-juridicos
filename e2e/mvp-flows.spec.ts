@@ -5,13 +5,25 @@ const demoPassword = process.env.DEMO_LOGIN_PASSWORD;
 async function login(
   page: Page,
   identifier = "socio-a@example.test",
+  password = demoPassword,
 ): Promise<void> {
-  if (!demoPassword) throw new Error("DEMO_LOGIN_PASSWORD no está configurada.");
+  if (!password) throw new Error("La contraseña de prueba no está configurada.");
   await page.goto("/");
   await page.getByLabel("Correo electrónico").fill(identifier);
-  await page.getByLabel("Contraseña").fill(demoPassword);
+  await page.getByLabel("Contraseña").fill(password);
   await page.getByRole("button", { name: "Ingresar" }).click();
   await expect(page).toHaveURL(/\/casos$/);
+}
+
+async function submitLogin(
+  page: Page,
+  identifier: string,
+  password: string,
+): Promise<void> {
+  await page.goto("/");
+  await page.getByLabel("Correo electrónico").fill(identifier);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Ingresar" }).click();
 }
 
 test.beforeEach(async ({ page }, testInfo) => {
@@ -84,18 +96,70 @@ test("AUTH-04 aísla los casos entre dos abogados ficticios", async ({ page }) =
   await expect(page.getByText("CASO-FICTICIO-001", { exact: true })).toHaveCount(0);
 });
 
-test("AUTH-05 permite al Socio crear y desactivar usuarios internos", async ({ page }) => {
+test("AUTH-05 crea credenciales individuales y permite al Socio reiniciarlas", async ({ page }) => {
+  test.setTimeout(90_000);
   await login(page);
   await page.getByRole("link", { name: "Usuarios" }).click();
   await expect(page.getByRole("heading", { name: "Usuarios internos" })).toBeVisible();
   const identifier = `abogado-e2e-${Date.now()}@example.test`;
+  const firstPersonalPassword = `Personal-${Date.now()}-Aa7!`;
+  const secondPersonalPassword = `Renovada-${Date.now()}-Bb8!`;
   await page.getByLabel("Nombre").fill("Abogado E2E Ficticio");
   await page.getByLabel("Identificador de acceso").fill(identifier);
   await page.locator('.user-create-form select[name="roleId"]').selectOption({ label: "Abogado" });
   await page.getByRole("button", { name: "Crear usuario" }).click();
   await expect(page.getByText("Usuario interno creado correctamente.")).toBeVisible();
-  const row = page.getByRole("row").filter({ hasText: identifier });
+  const createdCredential = page.locator(".user-create-card .temporary-credential");
+  await expect(createdCredential).toContainText(identifier);
+  const firstTemporaryPassword = (await createdCredential.locator("code").nth(1).textContent()) ?? "";
+  expect(firstTemporaryPassword.length).toBeGreaterThanOrEqual(12);
+
+  let row = page.getByRole("row").filter({ hasText: identifier });
   await expect(row).toContainText("Activo");
+  await expect(row).toContainText("Cambio pendiente");
+  const partnerRow = page.getByRole("row").filter({ hasText: "socio-a@example.test" });
+  await expect(partnerRow.getByRole("button", { name: "Reiniciar contraseña" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await submitLogin(page, identifier, firstTemporaryPassword);
+  await expect(page).toHaveURL(/\/cambiar-contrasena$/);
+  await page.goto("/casos");
+  await expect(page).toHaveURL(/\/cambiar-contrasena$/);
+  await page.getByLabel("Nueva contraseña", { exact: true }).fill(firstPersonalPassword);
+  await page.getByLabel("Confirmar nueva contraseña", { exact: true }).fill(firstPersonalPassword);
+  await page.getByRole("button", { name: "Guardar nueva contraseña" }).click();
+  await expect(page).toHaveURL(/\/casos$/);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await submitLogin(page, identifier, firstTemporaryPassword);
+  await expect(page.locator(".error-summary")).toContainText("credenciales no son válidas");
+  await login(page, identifier, firstPersonalPassword);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await login(page);
+  await page.goto("/usuarios");
+  row = page.getByRole("row").filter({ hasText: identifier });
+  await row.getByRole("button", { name: "Reiniciar contraseña" }).click();
+  const resetCredential = row.locator(".temporary-credential");
+  await expect(resetCredential).toContainText(identifier);
+  const resetTemporaryPassword = (await resetCredential.locator("code").nth(1).textContent()) ?? "";
+  expect(resetTemporaryPassword.length).toBeGreaterThanOrEqual(12);
+  expect(resetTemporaryPassword).not.toBe(firstTemporaryPassword);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await submitLogin(page, identifier, firstPersonalPassword);
+  await expect(page.locator(".error-summary")).toContainText("credenciales no son válidas");
+  await submitLogin(page, identifier, resetTemporaryPassword);
+  await expect(page).toHaveURL(/\/cambiar-contrasena$/);
+  await page.getByLabel("Nueva contraseña", { exact: true }).fill(secondPersonalPassword);
+  await page.getByLabel("Confirmar nueva contraseña", { exact: true }).fill(secondPersonalPassword);
+  await page.getByRole("button", { name: "Guardar nueva contraseña" }).click();
+  await expect(page).toHaveURL(/\/casos$/);
+
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await login(page);
+  await page.goto("/usuarios");
+  row = page.getByRole("row").filter({ hasText: identifier });
   await row.getByRole("button", { name: "Desactivar" }).click();
   await expect(row).toContainText("Inactivo");
 });

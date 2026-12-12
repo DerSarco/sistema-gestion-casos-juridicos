@@ -94,8 +94,9 @@ clasificación, comparendo, distribución ni redacción.
 8. Una materia de despido requiere sus mínimos laborales; otras materias pueden
    persistirse sin fecha de despido.
 9. Una referencia de caducidad es un dato manual y no un cálculo definitivo.
-10. Ninguna tabla contiene contraseñas, credenciales judiciales, secretos de
-    proveedores ni documentos jurídicos.
+10. `users.password_hash` contiene únicamente hashes `scrypt` de credenciales
+    individuales; ninguna tabla contiene contraseñas legibles, credenciales
+    judiciales, secretos de proveedores ni documentos jurídicos.
 
 ## Catálogos iniciales
 

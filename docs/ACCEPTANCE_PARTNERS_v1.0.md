@@ -139,9 +139,16 @@ participación vigente y no accede al caso ajeno mediante URL directa.
 
 **Perfil:** Asistente y luego Socio.  
 **Pasos:** intentar desactivar un cliente, archivar un caso y administrar un
-usuario con Asistente. Repetir las acciones con Socio y registrar un motivo.  
+usuario con Asistente. Repetir las acciones con Socio, crear un usuario no
+Socio, copiar la contraseña temporal, comprobar que el primer ingreso exige
+reemplazarla y reiniciar después su contraseña. Intentar también reiniciar la
+contraseña de otro Socio.
 **Resultado esperado:** el Asistente no dispone de operaciones elevadas. El
-Socio puede ejecutar los cambios reversibles y estos quedan auditados.
+Socio puede ejecutar los cambios reversibles y reiniciar únicamente cuentas no
+Socio del mismo estudio. La credencial temporal se muestra una sola vez, debe
+reemplazarse y la credencial anterior deja de funcionar. Otro Socio no presenta
+la opción de reinicio. Las acciones quedan auditadas sin registrar la
+contraseña.
 
 - Resultado: [ ] Cumple [ ] Cumple con observación [ ] No cumple
 - Tiempo: ______

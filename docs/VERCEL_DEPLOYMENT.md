@@ -20,7 +20,9 @@ al repositorio:
 
 - `DATABASE_URL`: conexión PostgreSQL administrada;
 - `SESSION_SECRET`: secreto aleatorio de al menos 32 caracteres;
-- `DEMO_LOGIN_PASSWORD`: contraseña compartida del entorno de demostración.
+- `DEMO_LOGIN_PASSWORD`: contraseña compartida exclusivamente por las cuentas
+  ficticias heredadas del seed. Las cuentas creadas desde la aplicación usan un
+  hash individual en PostgreSQL y no dependen de esta variable.
 - `DEMO_PROFILE_SWITCHER_ENABLED`: usar `true` únicamente en el entorno de
   demostración para habilitar el cambio rápido entre las cuatro identidades
   ficticias. Debe permanecer ausente o en `false` fuera de ese contexto.
@@ -34,9 +36,9 @@ pnpm prisma generate && pnpm prisma migrate deploy && pnpm prisma db seed && pnp
 ```
 
 El seed es idempotente y solo habilita datos ficticios. Antes de cualquier uso
-distinto de una demostración académica deben retirarse el seed automático y la
-contraseña compartida, además de aprobarse las puertas jurídicas, técnicas y
-organizacionales de RNF-005.
+distinto de una demostración académica deben retirarse el seed automático, la
+contraseña compartida y el selector rápido de perfiles, además de aprobarse las
+puertas jurídicas, técnicas y organizacionales de RNF-005.
 
 ## Publicación
 
@@ -70,8 +72,9 @@ retirarse antes de cualquier operación real. La base debe exigir cifrado en
 tránsito, respaldo y restauración probados, mínimo privilegio y conservación
 aprobada.
 
-Aunque los comandos sean reproducibles, el paso a producción permanece
-bloqueado hasta sustituir la autenticación compartida, completar #86 y aprobar
+Aunque las cuentas nuevas ya utilizan credenciales individuales, el paso a
+producción permanece bloqueado hasta retirar las cuentas demo compartidas,
+completar #86 y aprobar
 inventario y minimización, finalidades y bases jurídicas, matriz de permisos,
 retención y eliminación, proveedores, respuesta a incidentes y revisión
 jurídica, técnica y organizacional. Ningún deployment habilita datos reales por

@@ -1,7 +1,7 @@
 import type { PrismaClient } from "@/generated/prisma/client";
 import { getPrismaClient } from "@/infrastructure/prisma/prisma-client";
 import type { InternalRole, InternalUser } from "@/modules/users/domain/internal-user";
-import { requireInternalRole } from "@/modules/access/internal-role";
+import { INTERNAL_ROLE, requireInternalRole } from "@/modules/access/internal-role";
 
 type Database = Pick<PrismaClient, "user" | "role" | "auditEvent" | "$transaction">;
 
@@ -11,9 +11,9 @@ export class PrismaUserRepository {
   async list(): Promise<InternalUser[]> {
     return this.database.user.findMany({
       where: { studyId: this.studyId },
-      select: { id: true, displayName: true, accessIdentifier: true, status: true, role: { select: { name: true } } },
+      select: { id: true, displayName: true, accessIdentifier: true, status: true, passwordHash: true, mustChangePassword: true, role: { select: { name: true } } },
       orderBy: [{ status: "asc" }, { displayName: "asc" }],
-    }).then((users) => users.map((user) => ({ ...user, role: requireInternalRole(user.role.name) })));
+    }).then((users) => users.map(({ passwordHash, ...user }) => ({ ...user, credentialMode: passwordHash ? "INDIVIDUAL" as const : "DEMO" as const, role: requireInternalRole(user.role.name) })));
   }
 
   async roles(): Promise<InternalRole[]> {
@@ -25,7 +25,7 @@ export class PrismaUserRepository {
     return roles.map((role) => ({ ...role, name: requireInternalRole(role.name) }));
   }
 
-  async create(input: { displayName: string; accessIdentifier: string; roleId: string }, actorId: string): Promise<InternalUser> {
+  async create(input: { displayName: string; accessIdentifier: string; roleId: string; passwordHash: string }, actorId: string): Promise<InternalUser> {
     const role = await this.database.role.findFirst({ where: { id: input.roleId, studyId: this.studyId, active: true } });
     if (!role) throw new Error("El rol no está disponible para este estudio.");
     const canonicalRole = requireInternalRole(role.name);
@@ -33,13 +33,40 @@ export class PrismaUserRepository {
     if (existing) throw new Error("Ya existe un usuario con ese identificador.");
     const user = await this.database.$transaction(async (tx) => {
       const created = await tx.user.create({
-        data: { studyId: this.studyId, roleId: role.id, displayName: input.displayName, accessIdentifier: input.accessIdentifier },
-        select: { id: true, displayName: true, accessIdentifier: true, status: true, role: { select: { name: true } } },
+        data: { studyId: this.studyId, roleId: role.id, displayName: input.displayName, accessIdentifier: input.accessIdentifier, passwordHash: input.passwordHash, mustChangePassword: true },
+        select: { id: true, displayName: true, accessIdentifier: true, status: true, mustChangePassword: true, role: { select: { name: true } } },
       });
-      await tx.auditEvent.create({ data: { studyId: this.studyId, actorId, entityType: "USER", entityId: created.id, action: "USER_CREATED", protectedValue: { role: canonicalRole } } });
+      await tx.auditEvent.create({ data: { studyId: this.studyId, actorId, entityType: "USER", entityId: created.id, action: "USER_CREATED", protectedValue: { role: canonicalRole, credential: "TEMPORARY", mustChangePassword: true } } });
       return created;
     });
-    return { ...user, role: requireInternalRole(user.role.name) };
+    return { ...user, credentialMode: "INDIVIDUAL", role: requireInternalRole(user.role.name) };
+  }
+
+  async resetPassword(userId: string, passwordHash: string, actorId: string): Promise<string | null> {
+    const current = await this.database.user.findFirst({
+      where: { id: userId, studyId: this.studyId },
+      select: { accessIdentifier: true, role: { select: { name: true } } },
+    });
+    if (!current) return null;
+    if (requireInternalRole(current.role.name) === INTERNAL_ROLE.PARTNER)
+      throw new Error("La contraseña de otro Socio no puede reiniciarse desde este flujo.");
+    await this.database.$transaction(async (tx) => {
+      await tx.user.update({
+        where: { id_studyId: { id: userId, studyId: this.studyId } },
+        data: { passwordHash, mustChangePassword: true },
+      });
+      await tx.auditEvent.create({
+        data: {
+          studyId: this.studyId,
+          actorId,
+          entityType: "USER",
+          entityId: userId,
+          action: "USER_PASSWORD_RESET",
+          protectedValue: { credential: "TEMPORARY", mustChangePassword: true },
+        },
+      });
+    });
+    return current.accessIdentifier;
   }
 
   async changeStatus(userId: string, status: "ACTIVE" | "INACTIVE", actorId: string): Promise<boolean> {

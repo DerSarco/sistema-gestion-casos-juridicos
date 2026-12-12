@@ -14,6 +14,10 @@ const securityMigration = readFileSync(
   "prisma/migrations/20261129153000_canonical_roles_and_global_identifiers/migration.sql",
   "utf8",
 );
+const passwordMigration = readFileSync(
+  "prisma/migrations/20261212023000_user_password_activation/migration.sql",
+  "utf8",
+);
 
 const model = (name: string) => {
   const match = schema.match(new RegExp(`model ${name} \\{([\\s\\S]*?)\\n\\}`));
@@ -67,8 +71,10 @@ describe("modelo de datos v2", () => {
     expect(migration).toContain('EXISTS (SELECT 1 FROM "legal_cases")');
   });
 
-  it("no modela credenciales judiciales ni archivos firmados", () => {
-    expect(schema.toLowerCase()).not.toMatch(/password|credential|secret|file|blob|signatureimage/);
+  it("no modela credenciales judiciales, secretos en texto plano ni archivos firmados", () => {
+    expect(schema.toLowerCase()).not.toMatch(/credential|secret|file|blob|signatureimage/);
+    expect(model("User")).toMatch(/passwordHash\s+String\?/);
+    expect(model("User")).not.toMatch(/password\s+String/);
     expect(schema.toLowerCase()).not.toContain("ojv");
   });
 
@@ -86,5 +92,15 @@ describe("modelo de datos v2", () => {
     expect(securityMigration).toContain("users_access_identifier_canonical_check");
     expect(securityMigration).toContain("users_access_identifier_key");
     expect(model("User")).toMatch(/accessIdentifier\s+String\s+@unique/);
+  });
+
+  it("mantiene cuentas demo compatibles y exige hash para el cambio obligatorio", () => {
+    expect(passwordMigration).toContain('ADD COLUMN "password_hash" TEXT');
+    expect(passwordMigration).toContain(
+      'ADD COLUMN "must_change_password" BOOLEAN NOT NULL DEFAULT false',
+    );
+    expect(passwordMigration).toContain(
+      '"must_change_password" = false OR "password_hash" IS NOT NULL',
+    );
   });
 });
