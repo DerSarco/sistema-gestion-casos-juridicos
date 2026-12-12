@@ -3,7 +3,7 @@ import { createSessionValue, groupDemoProfilesByRole, isDemoProfileSwitcherEnabl
 import { INTERNAL_ROLE, type InternalRoleName } from "@/modules/access/internal-role";
 
 process.env.SESSION_SECRET = "test-session".padEnd(32, "x");
-const actor = (role: InternalRoleName) => ({ id: "actor", studyId: "study", studyName: "Estudio Ficticio", role, displayName: "Usuario" });
+const actor = (role: InternalRoleName) => ({ id: "actor", studyId: "study", studyName: "Estudio Ficticio", role, displayName: "Usuario", mustChangePassword: false });
 
 describe("requirePartner", () => {
   it("permite acciones elevadas al perfil Socio", () => {

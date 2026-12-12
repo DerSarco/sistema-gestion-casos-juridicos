@@ -1,7 +1,7 @@
 # Seguridad de roles y aislamiento por estudio
 
-**Fecha:** 29 de noviembre de 2026
-**Issue:** #137
+**Fecha:** 12 de diciembre de 2026
+**Issues:** #137, #163
 
 ## Roles internos
 
@@ -37,6 +37,25 @@ referenciales compuestas, sesión firmada, filtros obligatorios de repositorio y
 pruebas negativas de navegador. Esta arquitectura es adecuada para la
 preproducción académica, pero no sustituye la revisión técnica y organizacional
 pendiente antes de usar datos reales.
+
+## Credenciales de usuarios internos
+
+Las ocho identidades incluidas en el seed conservan el acceso externo de
+demostración mediante `DEMO_LOGIN_PASSWORD`; la variable no se almacena en la
+base ni en el repositorio. Esta compatibilidad se limita a cuentas ficticias con
+`password_hash` nulo y no se aplica a cuentas creadas desde la interfaz.
+
+Cada cuenta nueva recibe una contraseña temporal aleatoria cuyo hash `scrypt`
+se almacena en PostgreSQL. El valor legible se muestra una sola vez al Socio y
+el usuario debe reemplazarlo antes de acceder a cualquier función. El cambio
+invalida la credencial temporal y genera auditoría sin incluir contraseñas ni
+hashes.
+
+Un Socio puede reiniciar la credencial de un usuario no Socio perteneciente al
+mismo estudio. La contraseña anterior queda invalidada y el próximo ingreso
+vuelve a exigir un cambio. El servidor rechaza reinicios de otro Socio y de
+cuentas ajenas al estudio. La recuperación autónoma por correo permanece fuera
+del alcance de la versión 1.
 
 ## Demostración segura
 

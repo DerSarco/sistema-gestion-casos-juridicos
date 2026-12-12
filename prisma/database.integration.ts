@@ -88,6 +88,37 @@ test("cada estudio conserva usuarios, clientes y casos ficticios separados", asy
   ]);
 });
 
+test("las cuentas demo conservan credenciales externas sin forzar un cambio", async () => {
+  const result = await pool.query<{
+    total: number;
+    without_hash: number;
+    pending_change: number;
+  }>(`
+    SELECT
+      count(*)::int AS total,
+      count(*) FILTER (WHERE password_hash IS NULL)::int AS without_hash,
+      count(*) FILTER (WHERE must_change_password = true)::int AS pending_change
+    FROM users
+  `);
+
+  assert.deepEqual(result.rows[0], {
+    total: 8,
+    without_hash: 8,
+    pending_change: 0,
+  });
+});
+
+test("la base exige un hash para una contraseña temporal pendiente", async () => {
+  await expectDatabaseError(
+    `
+      UPDATE users
+      SET must_change_password = true
+      WHERE id = '10000000-0000-4000-8000-000000000202'
+    `,
+    "23514",
+  );
+});
+
 test("la persistencia rechaza roles desconocidos e identificadores ambiguos", async () => {
   await expectDatabaseError(
     `

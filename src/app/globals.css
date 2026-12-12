@@ -21,6 +21,14 @@
 .user-create-form .button { min-height: 42px; }
 .inline-action { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 .success-summary { margin-top: 16px; padding: 12px 14px; border-radius: 8px; background: #e9f7f3; color: #075d50; }
+.temporary-credential { display: grid; gap: .45rem; margin-top: 1rem; padding: 1rem; border: 1px solid #e3b341; border-left-width: 4px; border-radius: 9px; background: #fff9e8; color: #60420c; overflow-wrap: anywhere; }
+.temporary-credential code { display: inline-block; max-width: 100%; padding: .2rem .4rem; border-radius: 4px; background: #fff; color: #4b350e; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; user-select: all; }
+.temporary-credential small { line-height: 1.4; }
+.user-actions, .credential-action { display: grid; align-items: start; gap: .55rem; }
+.credential-action .text-action { width: max-content; padding: 0; border: 0; background: transparent; text-align: left; }
+.credential-action .temporary-credential { min-width: 290px; margin-top: .25rem; }
+.password-change-card { width: min(100%, 520px); }
+.password-guidance { margin: -.35rem 0 0; color: var(--muted); font-size: .8rem; line-height: 1.45; }
 
 @media (max-width: 900px) {
   .user-create-form { grid-template-columns: 1fr 1fr; }

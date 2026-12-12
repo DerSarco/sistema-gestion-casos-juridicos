@@ -58,12 +58,14 @@ pnpm db:seed
 pnpm dev
 ```
 
-La aplicación queda disponible en `http://localhost:3000`. Las cuentas internas
-ficticias se crean con el seed y utilizan la contraseña temporal definida fuera
-del repositorio en `DEMO_LOGIN_PASSWORD`. `SESSION_SECRET` debe contener al menos
-32 caracteres. Ninguna de estas variables debe versionarse ni compartirse en
-issues, capturas o registros. El entorno sigue siendo de preproducción y no debe
-utilizar datos reales.
+La aplicación queda disponible en `http://localhost:3000`. Las ocho cuentas
+ficticias del seed utilizan exclusivamente la contraseña externa definida en
+`DEMO_LOGIN_PASSWORD`. Las cuentas creadas desde la aplicación reciben una
+contraseña temporal individual, almacenan solo su hash y deben reemplazarla en
+el primer ingreso. `SESSION_SECRET` debe contener al menos 32 caracteres.
+Ninguna credencial o variable debe versionarse ni compartirse en issues,
+capturas o registros. El entorno sigue siendo de preproducción y no debe utilizar
+datos reales.
 
 Antes de abrir un pull request se deben ejecutar:
 
@@ -106,15 +108,17 @@ El pre-release académico `v0.7.0` incorpora persistencia PostgreSQL, clientes,
 casos, distribución, etapas, fechas, historial y acceso interno con los perfiles
 Socio, Abogado, Asistente y Procurador. También incluye reportes internos
 mínimos, administración de usuarios por Socio y el anexo imprimible de
-información y autorización. La regresión vigente comprende 59 pruebas rápidas,
-9 pruebas PostgreSQL y 20 escenarios Playwright. Dos estudios completamente
-ficticios permiten demostrar el aislamiento sin utilizar información real; la
-contraseña continúa definida solo mediante `DEMO_LOGIN_PASSWORD` fuera del
-repositorio.
+información y autorización. La regresión vigente comprende 80 pruebas rápidas,
+13 pruebas PostgreSQL y 23 escenarios Playwright. Dos estudios completamente
+ficticios permiten demostrar el aislamiento sin utilizar información real.
 
 El Estudio Ficticio B incluye cinco casos de materias y etapas distintas, un
 Socio, un Abogado y un Asistente propios para demostrar aislamiento y permisos
 sin utilizar información real.
+
+La contraseña de las cuentas sembradas continúa definida solo mediante
+`DEMO_LOGIN_PASSWORD` fuera del repositorio; los usuarios creados posteriormente
+poseen credenciales individuales.
 
 La publicación es una **preproducción académica**. El issue #86 conserva abierta
 la aceptación externa y no deben utilizarse datos reales hasta aprobar las

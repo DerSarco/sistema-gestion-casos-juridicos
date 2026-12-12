@@ -6,6 +6,8 @@ export type InternalUser = {
   accessIdentifier: string;
   role: InternalRoleName;
   status: "ACTIVE" | "INACTIVE";
+  credentialMode: "DEMO" | "INDIVIDUAL";
+  mustChangePassword: boolean;
 };
 
 export type InternalRole = { id: string; name: InternalRoleName };

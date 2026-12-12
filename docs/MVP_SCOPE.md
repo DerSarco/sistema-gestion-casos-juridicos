@@ -45,8 +45,9 @@ La desactivación de clientes y el archivo de casos se ejecutan desde listados o
 fichas existentes; no agregan pantallas. Son operaciones reversibles, auditables,
 sin eliminación física y restringidas al perfil Socio.
 No se requieren pantallas independientes de detalle de cliente, edición,
-administración de catálogos, recuperación de contraseña, reportes ni servicios
-externos.
+administración de catálogos, recuperación autónoma por correo, reportes ni
+servicios externos. La administración de usuarios incorpora el reinicio de
+contraseña por un Socio para usuarios no Socio del mismo estudio.
 
 ## Línea base funcional
 
@@ -87,7 +88,10 @@ alcanzado por los seis paquetes del MVP.
 - El Socio consulta todos los casos; cada Abogado consulta solamente aquellos
   donde mantiene una participación activa. Los permisos restantes conservan la
   matriz operativa vigente.
-- Solo Socio crea, desactiva o reactiva usuarios internos del estudio.
+- Solo Socio crea, desactiva o reactiva usuarios internos del estudio y puede
+  reiniciar la contraseña de usuarios no Socio del mismo estudio. Las cuentas
+  nuevas y reiniciadas reciben una credencial temporal de un solo uso y deben
+  reemplazarla al ingresar.
 - Solo Socio distribuye o reasigna, desactiva o reactiva clientes y archiva o
   reabre casos; estas acciones exigen motivo y auditoría.
 - El responsable principal es un socio o abogado y el procurador participa en
@@ -114,7 +118,7 @@ alcanzado por los seis paquetes del MVP.
 
 - ficha independiente de cliente;
 - administración de roles y catálogos;
-- recuperación de contraseña y registro público;
+- recuperación autónoma por correo y registro público;
 - reasignaciones avanzadas y correcciones administrativas fuera del flujo básico;
 - alertas automáticas, calendario global y cálculo de plazos;
 - dashboard analítico y reportes o exportaciones avanzadas;
