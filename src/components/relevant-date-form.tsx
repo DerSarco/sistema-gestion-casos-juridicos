@@ -27,7 +27,8 @@ export function RelevantDateForm({
   const [state, action, pending] = useActionState(addRelevantDateAction, {
     status: "idle",
   } as RelevantDateFormState);
-  const [typeId, setTypeId] = useState("");
+  const [selectedTypeId, setSelectedTypeId] = useState("");
+  const typeId = selectedTypeId || state.values?.typeId || "";
   const selectedType = types.find((item) => item.id === typeId);
   const closeHref = `/casos/${legalCase.internalCode}`;
   return (
@@ -36,7 +37,12 @@ export function RelevantDateForm({
       subtitle={`${legalCase.internalCode} · ${legalCase.clientName}`}
       closeHref={closeHref}
     >
-      <form className="modal-body" action={action} noValidate>
+      <form
+        className="modal-body"
+        action={action}
+        noValidate
+        onReset={(event) => event.preventDefault()}
+      >
         <input type="hidden" name="caseId" value={legalCase.id} />
         <input type="hidden" name="typeCode" value={selectedType?.code ?? ""} />
         <aside className="notice compact">
@@ -55,7 +61,7 @@ export function RelevantDateForm({
           <select
             name="typeId"
             value={typeId}
-            onChange={(event) => setTypeId(event.target.value)}
+            onChange={(event) => setSelectedTypeId(event.target.value)}
           >
             <option value="">Seleccionar tipo…</option>
             {types.map((item) => (
