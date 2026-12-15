@@ -532,9 +532,11 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
   await page.getByLabel(/^Fuente/).fill("Documento ficticio revisado");
   await page.getByLabel(/^Observación/).fill("Nota ficticia visible");
   await page.getByRole("button", { name: "Guardar fecha" }).click();
-  await expect(page.getByRole("alert")).toContainText(
-    "Selecciona un responsable",
-  );
+  await expect(
+    page
+      .getByRole("alert")
+      .filter({ hasText: "Selecciona un responsable" }),
+  ).toBeVisible();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/)).toHaveValue(
     "15/12/2026",
