@@ -6,6 +6,7 @@ import { getServerActor, requirePartner } from "@/infrastructure/auth/server-act
 import { createPrismaAuthorizationRepository } from "@/infrastructure/prisma/prisma-authorization-repository";
 import { createPrismaClientRepository } from "@/infrastructure/prisma/prisma-client-repository";
 import { normalizeClientInput, validateClientInput, findPotentialMatches, type ClientInput, type ClientValidationErrors } from "@/modules/clients/domain/client";
+import { isLawyerRole } from "@/modules/access/internal-role";
 
 export type ClientFormState = {
   status: "idle" | "invalid" | "potential-match" | "error";
@@ -26,7 +27,7 @@ function formInput(formData: FormData): ClientInput {
 
 export async function saveClientAction(_previous: ClientFormState, formData: FormData): Promise<ClientFormState> {
   const actor = await getServerActor();
-  const repository = createPrismaClientRepository(actor.studyId);
+  const repository = createPrismaClientRepository(actor.studyId, actor);
   const input = normalizeClientInput(formInput(formData));
   const errors = validateClientInput(input);
   if (Object.keys(errors).length > 0) return { status: "invalid", errors, values: input };
@@ -42,6 +43,8 @@ export async function saveClientAction(_previous: ClientFormState, formData: For
       const updated = await repository.update(clientId, input, actor.id);
       if (!updated) return { status: "error", message: "El cliente no existe o no pertenece al estudio.", values: input };
     } else {
+      if (isLawyerRole(actor.role))
+        return { status: "error", message: "El perfil Abogado consulta clientes vinculados a sus casos; el alta corresponde al equipo administrativo.", values: input };
       const created = await repository.create(input, actor.id);
       const authorization = await createPrismaAuthorizationRepository(actor.studyId).generate(created.id, actor.id);
       if (!authorization) return { status: "error", message: "El cliente se guardó, pero no fue posible generar el anexo.", values: input };
@@ -59,6 +62,8 @@ export async function saveClientAction(_previous: ClientFormState, formData: For
 export async function generateClientAuthorizationAction(formData: FormData): Promise<void> {
   const actor = await getServerActor();
   const clientId = String(formData.get("clientId") ?? "");
+  if (!await createPrismaClientRepository(actor.studyId, actor).findById(clientId))
+    throw new Error("El cliente no está disponible para este usuario.");
   const document = await createPrismaAuthorizationRepository(actor.studyId).generate(clientId, actor.id);
   if (!document) throw new Error("El cliente no existe o no pertenece al estudio.");
   revalidatePath("/clientes/nuevo");
@@ -68,6 +73,8 @@ export async function generateClientAuthorizationAction(formData: FormData): Pro
 export async function updateAuthorizationStatusAction(formData: FormData): Promise<void> {
   const actor = await getServerActor();
   const clientId = String(formData.get("clientId") ?? "");
+  if (!await createPrismaClientRepository(actor.studyId, actor).findById(clientId))
+    throw new Error("El cliente no está disponible para este usuario.");
   const documentId = String(formData.get("documentId") ?? "");
   const value = String(formData.get("status") ?? "");
   const allowed = ["PENDING_SIGNATURE", "DELIVERED", "SIGNED", "REVOKED"] as const;
@@ -90,7 +97,7 @@ export async function changeClientStatusAction(_previous: LifecycleState, formDa
     const target = formData.get("targetStatus") === "ACTIVE" ? "ACTIVE" : "INACTIVE";
     const reason = String(formData.get("reason") ?? "").trim();
     if (reason.length < 5) return { status: "error", message: "Indica un motivo de al menos 5 caracteres." };
-    const updated = await createPrismaClientRepository(actor.studyId).changeStatus(id, target, reason, actor.id);
+    const updated = await createPrismaClientRepository(actor.studyId, actor).changeStatus(id, target, reason, actor.id);
     if (!updated) return { status: "error", message: "El cliente no existe o no pertenece al estudio." };
     revalidatePath("/clientes");
     redirect("/clientes");

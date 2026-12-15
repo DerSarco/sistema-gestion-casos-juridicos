@@ -4,6 +4,8 @@ import { connection } from "next/server";
 import { PrintButton } from "@/components/print-button";
 import { getServerActor } from "@/infrastructure/auth/server-actor";
 import { createPrismaAuthorizationRepository } from "@/infrastructure/prisma/prisma-authorization-repository";
+import { createPrismaClientRepository } from "@/infrastructure/prisma/prisma-client-repository";
+import { formatChileDateTime } from "@/lib/chile-date-time";
 
 export const instant = false;
 
@@ -11,6 +13,7 @@ export default async function AuthorizationDocumentPage({ params }: { params: Pr
   await connection();
   const { id, documentId } = await params;
   const actor = await getServerActor();
+  if (!await createPrismaClientRepository(actor.studyId, actor).findById(id)) notFound();
   const result = await createPrismaAuthorizationRepository(actor.studyId).findPrintable(documentId);
   if (!result || result.document.clientId !== id) notFound();
   const { document, snapshot } = result;
@@ -20,7 +23,7 @@ export default async function AuthorizationDocumentPage({ params }: { params: Pr
       <header>
         <p className="document-brand">{snapshot.studyName}</p>
         <h1>{snapshot.template.title}</h1>
-        <dl className="document-meta"><div><dt>Folio</dt><dd>{document.folio}</dd></div><div><dt>Versión</dt><dd>{document.templateVersion}</dd></div><div><dt>Emisión</dt><dd>{new Date(snapshot.generatedAt).toLocaleString("es-CL")}</dd></div></dl>
+        <dl className="document-meta"><div><dt>Folio</dt><dd>{document.folio}</dd></div><div><dt>Versión del documento</dt><dd>{document.documentVersion}</dd></div><div><dt>Versión de plantilla</dt><dd>{document.templateVersion}</dd></div><div><dt>Emisión</dt><dd>{formatChileDateTime(snapshot.generatedAt)}</dd></div></dl>
       </header>
       <p className="document-warning">{snapshot.template.reviewNotice}</p>
       <section><h2>1. Identificación del titular</h2><p><strong>Nombre o razón social:</strong> {snapshot.client.displayName}</p><p><strong>RUT:</strong> {snapshot.client.rutNormalized}</p><p><strong>Contacto:</strong> {snapshot.client.phone}{snapshot.client.email ? ` · ${snapshot.client.email}` : ""}</p></section>

@@ -31,6 +31,7 @@ export type AuthorizationDocumentItem = {
   clientId: string;
   folio: string;
   templateVersion: string;
+  documentVersion: string;
   status: "PENDING_SIGNATURE" | "DELIVERED" | "SIGNED" | "REVOKED";
   deliveredAt: string | null;
   signedAt: string | null;

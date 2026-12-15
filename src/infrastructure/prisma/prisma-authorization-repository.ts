@@ -12,12 +12,14 @@ type Database = Pick<PrismaClient, "authorizationDocument" | "client" | "study" 
 
 function mapDocument(record: {
   id: string; clientId: string; folio: string; templateVersion: string;
+  versionNumber: number;
   status: AuthorizationDocumentItem["status"]; deliveredAt: Date | null;
   signedAt: Date | null; revokedAt: Date | null; archiveReference: string | null;
   createdAt: Date;
 }): AuthorizationDocumentItem {
   return {
     ...record,
+    documentVersion: `1.${record.versionNumber - 1}`,
     deliveredAt: record.deliveredAt?.toISOString() ?? null,
     signedAt: record.signedAt?.toISOString() ?? null,
     revokedAt: record.revokedAt?.toISOString() ?? null,
@@ -27,6 +29,7 @@ function mapDocument(record: {
 
 const selection = {
   id: true, clientId: true, folio: true, templateVersion: true, status: true,
+  versionNumber: true,
   deliveredAt: true, signedAt: true, revokedAt: true, archiveReference: true,
   createdAt: true,
 } as const;
@@ -50,12 +53,18 @@ export class PrismaAuthorizationRepository {
       generatedAt: now.toISOString(),
     };
     return this.database.$transaction(async (transaction) => {
+      const latest = await transaction.authorizationDocument.findFirst({
+        where: { clientId, studyId: this.studyId },
+        orderBy: { versionNumber: "desc" },
+        select: { versionNumber: true },
+      });
+      const versionNumber = (latest?.versionNumber ?? 0) + 1;
       const record = await transaction.authorizationDocument.create({
-        data: { studyId: this.studyId, clientId, generatedById: actorId, folio, templateVersion: AUTHORIZATION_TEMPLATE_VERSION, snapshot },
+        data: { studyId: this.studyId, clientId, generatedById: actorId, folio, templateVersion: AUTHORIZATION_TEMPLATE_VERSION, versionNumber, snapshot },
         select: selection,
       });
       await transaction.auditEvent.create({
-        data: { studyId: this.studyId, actorId, entityType: "AUTHORIZATION_DOCUMENT", entityId: record.id, action: "AUTHORIZATION_GENERATED", protectedValue: { clientId, folio, templateVersion: AUTHORIZATION_TEMPLATE_VERSION } },
+        data: { studyId: this.studyId, actorId, entityType: "AUTHORIZATION_DOCUMENT", entityId: record.id, action: "AUTHORIZATION_GENERATED", protectedValue: { clientId, folio, templateVersion: AUTHORIZATION_TEMPLATE_VERSION, documentVersion: `1.${versionNumber - 1}` } },
       });
       return mapDocument(record);
     });

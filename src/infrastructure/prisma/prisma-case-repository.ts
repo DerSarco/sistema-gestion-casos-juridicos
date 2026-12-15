@@ -7,6 +7,7 @@ import type {
   PersistentCaseInput,
 } from "@/modules/cases/domain/persistent-case";
 import { isLawyerRole, type InternalRoleName } from "@/modules/access/internal-role";
+import { parseChileDateTime } from "@/lib/chile-date-time";
 
 type Database = Pick<
   PrismaClient,
@@ -111,6 +112,10 @@ export class PrismaCaseRepository {
         actor: item.actor?.displayName ?? "Sistema",
         reason: item.reason,
         occurredAt: item.occurredAt.toISOString(),
+        protectedValue:
+          item.protectedValue && typeof item.protectedValue === "object"
+            ? (item.protectedValue as Record<string, unknown>)
+            : null,
       })),
       court: record.court,
       rit: record.rit,
@@ -149,7 +154,24 @@ export class PrismaCaseRepository {
   async formOptions() {
     const [clients, catalogs, users] = await Promise.all([
       this.database.client.findMany({
-        where: { studyId: this.studyId, status: "ACTIVE" },
+        where: {
+          studyId: this.studyId,
+          status: "ACTIVE",
+          ...(this.viewer && isLawyerRole(this.viewer.role)
+            ? {
+                cases: {
+                  some: {
+                    participations: {
+                      some: {
+                        participantId: this.viewer.id,
+                        endedAt: null,
+                      },
+                    },
+                  },
+                },
+              }
+            : {}),
+        },
         select: { id: true, displayName: true },
         orderBy: { displayName: "asc" },
       }),
@@ -219,7 +241,7 @@ export class PrismaCaseRepository {
           typeId: type.id,
           responsibleId: responsible.id,
           title: input.title,
-          occursAt: new Date(input.occursAt),
+          occursAt: parseChileDateTime(input.occursAt),
           timezone: "America/Santiago",
           source: input.source || null,
           notes: input.notes || null,
@@ -497,7 +519,12 @@ export class PrismaCaseRepository {
           entityId: current.id,
           action: "CASE_STAGE_CHANGED",
           reason: reason || null,
-          protectedValue: { from: current.stageId, to: stageId },
+          protectedValue: {
+            fromStageId: current.stageId,
+            fromStageName: current.stage,
+            toStageId: stageId,
+            toStageName: stage.name,
+          },
         },
       });
     });

@@ -20,6 +20,8 @@ retrospectiva.
 | Milestone v0.4 | No existe | `8cfc81f9e106ddfccb9b297c9b871b1aa2387237` | 2026-11-09 | Hito interno, no release; issues cerrados como completados o reemplazados | Mockups y prototipo navegable; evidencia integrada por #73/#75 | [Milestone](https://github.com/DerSarco/sistema-gestion-casos-juridicos/milestone/5?closed=1) |
 | v0.5.0 | `v0.5.0` anotado | `217e8e426b0241f3f36b0eed7096d211dde86520` | 2026-11-12 | Pre-release original | Consolidación de discovery, prototipo, P1–P6 y reportes mínimos | [Release](https://github.com/DerSarco/sistema-gestion-casos-juridicos/releases/tag/v0.5.0) |
 | v0.6.0 | `v0.6.0` | `283b6c16a97e6f165fb2ccc3a27276f60aec5364` | 2026-11-29 | Pre-release original | Perfiles demo, alcance por Abogado, RF-012/HU-09, reportes ampliados y CU-009 | [Release](https://github.com/DerSarco/sistema-gestion-casos-juridicos/releases/tag/v0.6.0) |
+| v0.7.0 | `v0.7.0` | `20f52a061ef02593f33a0fb4f7182f9f913faeaa` | 2026-11-29 | Pre-release original | Volumen sintético, paginación, responsividad, roles y estabilización de demostración | [Release](https://github.com/DerSarco/sistema-gestion-casos-juridicos/releases/tag/v0.7.0) |
+| v1.0.0 | `v1.0.0` | Se fija al integrar la rama de release | 2026-12-14 | Primera versión aceptada | Funciones de versión 1, aceptación externa con observaciones resueltas o trazadas y regresión completa | [Release](https://github.com/DerSarco/sistema-gestion-casos-juridicos/releases/tag/v1.0.0) |
 
 ## Hallazgos de integridad
 
@@ -30,5 +32,5 @@ retrospectiva.
   sin fabricar notas retrospectivas.
 - `v0.3` y `v0.4` fueron nombres de milestones. La ausencia de tag es deliberada
   y el salto a `v0.5.0` representa una consolidación, no pérdida de commits.
-- `v0.6.0` es el siguiente incremento SemVer real y no altera la reserva de
-  `v1.0.0` para una entrega aceptada.
+- `v1.0.0` corresponde al primer corte aceptado de la solución y no autoriza por
+  sí mismo el tratamiento de datos reales.

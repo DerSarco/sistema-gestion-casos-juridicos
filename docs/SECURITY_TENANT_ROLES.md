@@ -1,7 +1,7 @@
 # Seguridad de roles y aislamiento por estudio
 
-**Fecha:** 12 de diciembre de 2026
-**Issues:** #137, #163
+**Fecha:** 14 de diciembre de 2026
+**Issues:** #137, #163, #167
 
 ## Roles internos
 
@@ -30,6 +30,9 @@ pruebas acreditan:
   un estudio por separado;
 - listados, fichas, usuarios, reportes y CSV sin registros del otro estudio;
 - acceso directo a un código de caso ajeno respondido como no disponible;
+- alcance de clientes del Abogado limitado a aquellos vinculados con casos en
+  los que mantiene participación vigente, aplicado también a búsquedas,
+  selectores y URL directas;
 - rechazo persistente de roles desconocidos e identificadores duplicados.
 
 La base no utiliza Row-Level Security. La defensa vigente combina restricciones
@@ -68,7 +71,8 @@ del alcance de la versión 1.
 5. Abrir `/casos/CASO-FICTICIO-001`: la respuesta debe ser “Caso no
    disponible”.
 6. Ingresar como `abogado-estudio-b@example.test` y comprobar que visualiza sus
-   cinco asignaciones, pero ningún caso del Estudio A.
+   cinco asignaciones y solo sus clientes vinculados, pero ningún caso ni cliente
+   del Estudio A.
 
 Usuarios del Estudio B:
 
