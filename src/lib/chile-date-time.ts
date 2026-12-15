@@ -79,6 +79,35 @@ export function parseChileDateTime(value: string): Date {
   return result;
 }
 
+export function chileDateTimeFromDisplay(
+  displayDate: string,
+  displayTime: string,
+): string {
+  const dateMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(
+    displayDate.trim(),
+  );
+  if (!dateMatch)
+    throw new Error("Ingresa la fecha en formato DD/MM/AAAA.");
+
+  const timeMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(
+    displayTime.trim(),
+  );
+  if (!timeMatch)
+    throw new Error("Ingresa la hora en formato HH:mm.");
+
+  const [, day, month, year] = dateMatch;
+  const [, hour, minute] = timeMatch;
+  const localDateTime = `${year}-${month}-${day}T${hour}:${minute}`;
+
+  try {
+    parseChileDateTime(localDateTime);
+  } catch {
+    throw new Error("La fecha y hora ingresadas no existen en Chile.");
+  }
+
+  return localDateTime;
+}
+
 export function formatChileDateTime(value: string | Date): string {
   return new Intl.DateTimeFormat("es-CL", {
     dateStyle: "medium",

@@ -526,12 +526,23 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByLabel(/^Tipo/).selectOption({ label: "Caducidad manual" });
   await page.getByLabel(/^Título/).fill(dateTitle);
-  await page.getByLabel(/Fecha y hora/).fill("2026-12-15T10:30");
+  await page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/).fill("15/12/2026");
+  await page.getByLabel(/Hora \(24 horas\)/).fill("09:15");
+  await page.getByLabel(/Hora \(24 horas\)/).fill("10:30");
+  await page.getByLabel(/^Fuente/).fill("Documento ficticio revisado");
+  await page.getByLabel(/^Observación/).fill("Nota ficticia visible");
+  await page.getByRole("button", { name: "Guardar fecha" }).click();
+  await expect(page.getByRole("alert")).toContainText(
+    "Selecciona un responsable",
+  );
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/)).toHaveValue(
+    "15/12/2026",
+  );
+  await expect(page.getByLabel(/Hora \(24 horas\)/)).toHaveValue("10:30");
   await page
     .getByLabel(/^Responsable/)
     .selectOption({ label: "Abogado Ficticio A" });
-  await page.getByLabel(/^Fuente/).fill("Documento ficticio revisado");
-  await page.getByLabel(/^Observación/).fill("Nota ficticia visible");
   await page.getByRole("button", { name: "Guardar fecha" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByText(dateTitle, { exact: true })).toBeVisible();

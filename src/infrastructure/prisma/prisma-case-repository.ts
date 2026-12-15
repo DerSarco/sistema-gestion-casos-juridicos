@@ -233,6 +233,8 @@ export class PrismaCaseRepository {
       }),
     ]);
     if (!type || !responsible) return null;
+    if (type.code === "MANUAL_EXPIRY" && input.source.length < 3)
+      throw new Error("La caducidad manual requiere indicar su fuente.");
     await this.database.$transaction(async (tx) => {
       const date = await tx.relevantDate.create({
         data: {

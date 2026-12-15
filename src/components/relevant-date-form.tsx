@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import {
   addRelevantDateAction,
-  type CaseLifecycleState,
+  type RelevantDateFormState,
 } from "@/app/casos/actions";
 import type { PersistentCase } from "@/modules/cases/domain/persistent-case";
 import { Modal } from "./modal";
@@ -26,7 +26,7 @@ export function RelevantDateForm({
 }) {
   const [state, action, pending] = useActionState(addRelevantDateAction, {
     status: "idle",
-  } as CaseLifecycleState);
+  } as RelevantDateFormState);
   const [typeId, setTypeId] = useState("");
   const selectedType = types.find((item) => item.id === typeId);
   const closeHref = `/casos/${legalCase.internalCode}`;
@@ -36,7 +36,7 @@ export function RelevantDateForm({
       subtitle={`${legalCase.internalCode} · ${legalCase.clientName}`}
       closeHref={closeHref}
     >
-      <form className="modal-body" action={action}>
+      <form className="modal-body" action={action} noValidate>
         <input type="hidden" name="caseId" value={legalCase.id} />
         <input type="hidden" name="typeCode" value={selectedType?.code ?? ""} />
         <aside className="notice compact">
@@ -69,19 +69,44 @@ export function RelevantDateForm({
           <span>
             Título <b>*</b>
           </span>
-          <input name="title" />
+          <input name="title" defaultValue={state.values?.title ?? ""} />
         </label>
-        <label className="field">
-          <span>
-            Fecha y hora <b>*</b>
-          </span>
-          <input type="datetime-local" name="occursAt" />
-        </label>
+        <div className="form-grid">
+          <label className="field">
+            <span>
+              Fecha (DD/MM/AAAA) <b>*</b>
+            </span>
+            <input
+              type="text"
+              name="occursOn"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="DD/MM/AAAA"
+              defaultValue={state.values?.occursOn ?? ""}
+            />
+          </label>
+          <label className="field">
+            <span>
+              Hora (24 horas) <b>*</b>
+            </span>
+            <input
+              type="text"
+              name="occursTime"
+              inputMode="numeric"
+              autoComplete="off"
+              placeholder="HH:mm"
+              defaultValue={state.values?.occursTime ?? ""}
+            />
+          </label>
+        </div>
         <label className="field">
           <span>
             Responsable <b>*</b>
           </span>
-          <select name="responsibleId">
+          <select
+            name="responsibleId"
+            defaultValue={state.values?.responsibleId ?? ""}
+          >
             <option value="">Seleccionar responsable…</option>
             {users.map((item) => (
               <option key={item.id} value={item.id}>
@@ -99,13 +124,17 @@ export function RelevantDateForm({
               <em>Opcional</em>
             )}
           </span>
-          <input name="source" placeholder="Documento o referencia manual" />
+          <input
+            name="source"
+            placeholder="Documento o referencia manual"
+            defaultValue={state.values?.source ?? ""}
+          />
         </label>
         <label className="field">
           <span>
             Observación <em>Opcional</em>
           </span>
-          <textarea name="notes" />
+          <textarea name="notes" defaultValue={state.values?.notes ?? ""} />
         </label>
         <footer className="form-actions">
           <Link replace className="button button-secondary" href={closeHref}>
