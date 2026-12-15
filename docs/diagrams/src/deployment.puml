@@ -1,29 +1,23 @@
 @startuml
 skinparam backgroundColor white
 skinparam shadowing false
-title Despliegue previsto — entorno Preview controlado
+title Despliegue implementado — versión 1
 
 node "Equipo autorizado" {
   artifact "Navegador web" as Browser
 }
 
-cloud "Vercel Preview" as Vercel {
+cloud "Vercel\nPreview y Production" as Vercel {
   node "Aplicación Next.js\nNode.js" as App {
     component "Interfaz / rutas" as UI
     component "Casos de uso" as UseCases
     component "Adaptadores de servidor" as Adapters
+    component "Prisma ORM" as Prisma
   }
   artifact "Variables de entorno\n(secretos fuera del código)" as Env
-}
-
-cloud "Neon" as Neon {
-  database "PostgreSQL\n(datos ficticios en pruebas)" as DB
-}
-
-cloud "Servicios autorizados" {
-  component "Google Calendar API" as Calendar
-  component "Microsoft Graph / OneDrive" as OneDrive
-  component "Gemini API" as Gemini
+  node "Vercel Storage" as Storage {
+    database "Prisma Postgres\n(datos ficticios en preproducción)" as DB
+  }
 }
 
 rectangle "Fuera del sistema" {
@@ -34,11 +28,9 @@ rectangle "Fuera del sistema" {
 Browser --> UI : HTTPS
 UI --> UseCases
 UseCases --> Adapters
-Adapters --> DB : TLS / conexión protegida
+Adapters --> Prisma
+Prisma --> DB : TLS / conexión protegida
 Env ..> Adapters : configuración de servidor
-Adapters --> Calendar : operación seleccionada
-Adapters --> OneDrive : referencia autorizada
-Adapters --> Gemini : solo contenido ficticio\no anonimizado confirmado
 Person --> Browser
 Person --> OJV : interacción manual
 

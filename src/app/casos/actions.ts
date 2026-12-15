@@ -15,6 +15,7 @@ import {
   type PersistentCaseInput,
 } from "@/modules/cases/domain/persistent-case";
 import { isPartnerRole } from "@/modules/access/internal-role";
+import { parseChileDateTime } from "@/lib/chile-date-time";
 
 export type CaseFormState = {
   status: "idle" | "invalid" | "error";
@@ -138,10 +139,16 @@ export async function changeCaseStageAction(
 ): Promise<CaseLifecycleState> {
   try {
     const actor = await getServerActor();
+    const reason = String(data.get("reason") ?? "").trim();
+    if (reason.length < 5)
+      return {
+        status: "error",
+        message: "Indica un motivo de al menos 5 caracteres.",
+      };
     const result = await createPrismaCaseRepository(actor.studyId, actor).changeStage(
       String(data.get("caseId") ?? ""),
       String(data.get("stageId") ?? ""),
-      String(data.get("reason") ?? "").trim(),
+      reason,
       actor.id,
     );
     if (!result)
@@ -177,8 +184,17 @@ export async function addRelevantDateAction(
       status: "error",
       message: "Ingresa un título de al menos 3 caracteres.",
     };
-  if (!occursAt || Number.isNaN(Date.parse(occursAt)))
-    return { status: "error", message: "Ingresa una fecha y hora válidas." };
+  try {
+    parseChileDateTime(occursAt);
+  } catch (error) {
+    return {
+      status: "error",
+      message:
+        error instanceof Error
+          ? error.message
+          : "Ingresa una fecha y hora válidas.",
+    };
+  }
   if (
     String(data.get("typeCode") ?? "") === "MANUAL_EXPIRY" &&
     source.length < 3

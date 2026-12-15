@@ -32,6 +32,11 @@ procedimiento de archivo, revocación e incidentes.
    del cliente permite generar una nueva versión imprimible sin sobrescribir las
    anteriores y muestra el historial documental completo.
 
+La versión de plantilla identifica el contenido normativo utilizado. La versión
+del documento identifica cada generación por cliente y avanza de forma
+secuencial (`1.0`, `1.1`, `1.2`, ...). La emisión se presenta siempre en la zona
+horaria `America/Santiago`, aunque el instante se conserve en UTC.
+
 ## Privacidad
 
 - Cada documento pertenece al mismo estudio y cliente.

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { generateClientAuthorizationAction, updateAuthorizationStatusAction } from "@/app/clientes/actions";
 import type { AuthorizationDocumentItem } from "@/modules/authorizations/template";
+import { formatChileDateTime } from "@/lib/chile-date-time";
 
 const statusLabels: Record<AuthorizationDocumentItem["status"], string> = {
   PENDING_SIGNATURE: "Pendiente de firma",
@@ -29,7 +30,7 @@ export function ClientAuthorizationSection({ clientId, documents }: { clientId: 
       {documents.map((document) => <article className="authorization-item" key={document.id}>
         <div>
           <strong>{document.folio}</strong>
-          <span>Versión {document.templateVersion} · {new Date(document.createdAt).toLocaleString("es-CL")}</span>
+          <span>Versión {document.documentVersion} · {formatChileDateTime(document.createdAt)}</span>
           <span className="status status-activo">{statusLabels[document.status]}</span>
         </div>
         <Link className="table-link" href={`/clientes/${clientId}/autorizaciones/${document.id}`}>Ver e imprimir</Link>

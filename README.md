@@ -31,8 +31,10 @@ Este repositorio concentra:
 - [Reportes y exportaciones autorizadas de la versión 1](docs/V1_REPORTS.md)
 - [Anexo imprimible de información y autorización](docs/V1_DATA_AUTHORIZATION.md)
 - [Evidencia técnica v0.7.0](docs/ACCEPTANCE_v0.7.0.md)
+- [Aceptación y cierre v1.0.0](docs/ACCEPTANCE_v1.0.0.md)
 - [Protocolo de aceptación con socios](docs/ACCEPTANCE_PARTNERS_v1.0.md)
 - [Notas del pre-release v0.7.0](docs/RELEASE_NOTES_v0.7.0.md)
+- [Notas de la versión 1.0.0](docs/RELEASE_NOTES_v1.0.0.md)
 - [Historial y auditoría de versiones](docs/VERSION_HISTORY.md)
 - [Seguridad de roles y aislamiento por estudio](docs/SECURITY_TENANT_ROLES.md)
 - [Despliegue académico en Vercel](docs/VERCEL_DEPLOYMENT.md)
@@ -104,7 +106,7 @@ almacena credenciales judiciales ni calcula plazos jurídicos de forma definitiv
 
 ## Estado
 
-El pre-release académico `v0.7.0` incorpora persistencia PostgreSQL, clientes,
+La versión académica `v1.0.0` incorpora persistencia PostgreSQL, clientes,
 casos, distribución, etapas, fechas, historial y acceso interno con los perfiles
 Socio, Abogado, Asistente y Procurador. También incluye reportes internos
 mínimos, administración de usuarios por Socio y el anexo imprimible de
@@ -120,9 +122,9 @@ La contraseña de las cuentas sembradas continúa definida solo mediante
 `DEMO_LOGIN_PASSWORD` fuera del repositorio; los usuarios creados posteriormente
 poseen credenciales individuales.
 
-La publicación es una **preproducción académica**. El issue #86 conserva abierta
-la aceptación externa y no deben utilizarse datos reales hasta aprobar las
-puertas jurídica, técnica y organizacional de la versión 1.
+La publicación es una **preproducción académica** aceptada con observaciones por
+un socio propietario. No deben utilizarse datos reales hasta aprobar las puertas
+jurídica, técnica y organizacional requeridas para un eventual uso productivo.
 
 La numeración salta de `v0.2.0` a `v0.5.0` porque `v0.3` y `v0.4` fueron
 milestones internos de discovery y prototipo, no releases SemVer. `v0.5.0`

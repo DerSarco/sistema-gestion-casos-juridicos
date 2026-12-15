@@ -42,6 +42,12 @@ extensión de la versión 1; permanece fuera de la ponderación histórica P1–
 Los casos de integraciones externas que también aparecen en el modelo continúan
 diferidos y su presencia no autoriza su implementación.
 
+[`deployment.puml`](src/deployment.puml) y su exportación
+[`deployment.svg`](rendered/deployment.svg) representan el despliegue real de la
+versión 1: aplicación Next.js en Vercel, Prisma ORM como capa de acceso y Prisma
+Postgres administrado mediante Vercel Storage. Neon fue una alternativa
+planificada, pero no forma parte de la implementación final.
+
 ## Visión futura conservada
 
 Los siguientes modelos pertenecen a la especificación extensa anterior. Se
@@ -51,7 +57,6 @@ del MVP:
 | Diagrama amplio | Fuente | Renderizado | Elementos diferidos |
 |---|---|---|---|
 | Dominio versión amplia | [`class-domain.puml`](src/class-domain.puml) | [`class-domain.svg`](rendered/class-domain.svg) | Referencias externas, Calendar, anexo y asistencia. |
-| Despliegue previsto ampliado | [`deployment.puml`](src/deployment.puml) | [`deployment.svg`](rendered/deployment.svg) | Calendar, OneDrive, Gemini y persistencia administrada. |
 | Reasignación avanzada | [`sequence-reassignment.puml`](src/sequence-reassignment.puml) | [`sequence-reassignment.svg`](rendered/sequence-reassignment.svg) | Capacidad diferida, sin RF vigente. |
 | Evento Calendar | [`sequence-calendar.puml`](src/sequence-calendar.puml) | [`sequence-calendar.svg`](rendered/sequence-calendar.svg) | Capacidad diferida, sin RF vigente. |
 | Asistencia Gemini | [`sequence-gemini.puml`](src/sequence-gemini.puml) | [`sequence-gemini.svg`](rendered/sequence-gemini.svg) | Capacidad diferida, sin RF vigente. |

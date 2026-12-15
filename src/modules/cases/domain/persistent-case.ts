@@ -30,6 +30,7 @@ export type PersistentCase = {
     actor: string;
     reason: string | null;
     occurredAt: string;
+    protectedValue: Record<string, unknown> | null;
   }>;
   court: string | null;
   rit: string | null;

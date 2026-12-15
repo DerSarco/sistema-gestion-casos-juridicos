@@ -2,9 +2,9 @@
 
 **Proyecto:** Sistema de gestión de casos jurídicos
 
-**Versión del documento:** 1.9
+**Versión del documento:** 2.0
 
-**Estado:** Reglas operativas validadas; aceptación final pendiente
+**Estado:** Versión 1 aceptada con observaciones y correcciones trazadas
 
 **Estructura de referencia:** IEEE Std 830-1998
 
@@ -31,12 +31,13 @@
 | 1.7 | 2026-11-11 | Generalización del modelo de casos laborales y definición de campos condicionales por materia y etapa | Equipo del proyecto |
 | 1.8 | 2026-11-12 | Extensión controlada de versión 1 para carga, reportes básicos y exportación mínima autorizada | Equipo del proyecto |
 | 1.9 | 2026-11-18 | Control de cambio #115: alcance por abogado y administración de usuarios internos por Socio | Equipo del proyecto |
+| 2.0 | 2026-12-14 | Incorporación de la aceptación externa y correcciones de hora civil chilena, trazabilidad, mínimo privilegio y versionado documental | Equipo del proyecto |
 
 ## 1. Introducción
 
 ### 1.1 Propósito
 
-Este documento especifica los requisitos del MVP priorizado de una plataforma web
+Este documento especifica los requisitos de la versión 1 de una plataforma web
 para centralizar el registro, la asignación y el seguimiento inicial de casos en
 un estudio jurídico pequeño.
 
@@ -271,7 +272,8 @@ un portal de clientes ni la gestión del anexo de información y autorización.
 | Capacidad | ACT-01 Administrador | ACT-02 Abogado | ACT-03 Asistente | ACT-04 Procurador |
 |---|---|---|---|---|
 | Consultar casos | Todos los del estudio | Solo participación activa propia | Permitido | Permitido |
-| Registrar y editar clientes y casos | Permitido | Permitido | Permitido | Permitido |
+| Consultar clientes | Todos los del estudio | Solo vinculados a casos con participación activa propia | Permitido | Permitido |
+| Registrar y editar clientes y casos | Permitido | Editar casos propios y clientes vinculados; el alta de clientes queda a cargo del equipo administrativo | Permitido | Permitido |
 | Cambiar etapa o estado | Permitido | Permitido | Permitido | Permitido |
 | Registrar fechas relevantes | Permitido | Permitido | Permitido | Permitido |
 | Distribuir o reasignar responsable | Permitido; exige motivo | No permitido | No permitido | No permitido |
@@ -389,13 +391,13 @@ restricción obligatoria de independencia respecto de la OJV.
 | ID | Requisito del MVP | Criterio verificable | Historias |
 |---|---|---|---|
 | RF-001 | Permitir el inicio de sesión de cuentas internas activas, sin registro público. | Una cuenta válida accede; credenciales inválidas son rechazadas sin revelar si la cuenta existe; toda cuenta nueva recibe una contraseña temporal almacenada únicamente como hash y debe reemplazarla en el primer ingreso; un Abogado solo obtiene casos donde participa activamente. | HU-01, HU-02 |
-| RF-002 | Registrar, editar, desactivar y reactivar clientes mediante el formulario o listado existente. | Nombre completo o razón social, teléfono, origen o materia y RUT son obligatorios; el correo es opcional. Solo Socio cambia reversiblemente el estado activo con actor, momento y motivo, sin eliminación física. | HU-08 |
-| RF-003 | Buscar clientes por nombre, origen, dato de contacto autorizado o estado de actividad y advertir posibles coincidencias. | Una coincidencia de nombre y origen genera advertencia sin bloquear ni fusionar, porque un cliente puede poseer varias gestiones; un cliente inactivo se identifica claramente y no puede seleccionarse para un caso nuevo. | HU-07, HU-08 |
+| RF-002 | Registrar, editar, desactivar y reactivar clientes mediante el formulario o listado existente. | Nombre completo o razón social, teléfono, origen o materia y RUT son obligatorios; el correo es opcional. Socio, Asistente y Procurador pueden registrar clientes; el Abogado consulta o edita solo clientes vinculados con casos donde participa activamente. Solo Socio cambia reversiblemente el estado activo con actor, momento y motivo, sin eliminación física. | HU-08 |
+| RF-003 | Buscar clientes por nombre, origen, dato de contacto autorizado o estado de actividad y advertir posibles coincidencias. | Una coincidencia de nombre y origen genera advertencia sin bloquear ni fusionar. Un cliente inactivo se identifica claramente y no puede seleccionarse para un caso nuevo. Las búsquedas, selectores y URL directas respetan el alcance por estudio y, para Abogado, por participación vigente. | HU-07, HU-08 |
 | RF-004 | Registrar, editar, archivar y reactivar una ficha de caso vinculada con un cliente activo. | El caso conserva identificador y relaciones. Los datos específicos aparecen y se validan según materia y etapa: una materia de despido exige empresa o contraparte, fecha de ingreso laboral y fecha de despido; una gestión colectiva identifica la organización relacionada. Tribunal, RIT, ROL, tienda, finiquito y cuantía pueden quedar vacíos mientras no correspondan. Solo Socio archiva o reactiva con motivo y sin eliminación física. | HU-03, HU-04 |
-| RF-005 | Mantener estado y etapa mediante valores controlados. | El flujo reconoce las nueve etapas validadas, la alternativa de audiencia única y cierres anticipados en comparendo, audiencia o juicio; un cambio confirmado queda en el historial y cancelar no altera valores. | HU-03, HU-05 |
+| RF-005 | Mantener estado y etapa mediante valores controlados. | El flujo reconoce las nueve etapas validadas, la alternativa de audiencia única y cierres anticipados en comparendo, audiencia o juicio; un cambio exige motivo y registra etapa anterior, etapa nueva, actor y momento. Cancelar no altera valores. | HU-03, HU-05 |
 | RF-006 | Consultar la ficha consolidada de un caso autorizado, incluido su estado activo o archivado. | La ficha presenta cliente, responsable, participantes, estado, etapa, procedimiento, fechas e historial básico dentro del estudio. | HU-04 |
 | RF-007 | Asignar un responsable principal y participantes con rol operativo. | Todo caso activo posee como responsable a un socio o abogado; el procurador puede participar en gestiones de apoyo. Solo Socio distribuye o reasigna y la acción registra ejecutor, momento y motivo. | HU-03 |
-| RF-008 | Registrar manualmente una fecha relevante con tipo, responsable, fuente u observación opcional. | La ficha distingue fechas laborales, comparendos, audiencias, seguimiento y referencias de caducidad sin calcular ni declarar plazos judiciales definitivos. | HU-06 |
+| RF-008 | Registrar manualmente una fecha relevante con tipo, responsable, fuente u observación opcional. | La hora ingresada se interpreta en `America/Santiago`, se persiste como instante UTC y se presenta nuevamente en hora de Chile. La ficha muestra la nota cuando existe y distingue fechas laborales, comparendos, audiencias, seguimiento y referencias de caducidad sin calcular ni declarar plazos judiciales definitivos. | HU-06 |
 | RF-009 | Consultar el historial básico cronológico del caso y de sus acciones críticas. | Ingreso, asignación, presentación y cambios de ciclo de vida, estado, etapa, responsable, participantes y fechas muestran acción, usuario, momento, motivo y valores relevantes; un usuario común no los edita. | HU-04 a HU-06, HU-08 |
 | RF-010 | Buscar y filtrar casos por identificador, cliente, responsable, estado, etapa, procedimiento, próxima fecha o condición de archivo. | Los filtros pueden combinarse y limpiarse; el orden operativo utiliza etapa y próxima fecha, sin catálogo manual de prioridad. | HU-02 |
 | RF-011 | Mantener independencia técnica respecto de la OJV y las credenciales judiciales. | La revisión de arquitectura, código, configuración y tráfico confirma que el sistema no consulta, obtiene, envía ni sincroniza información con la OJV y no solicita ni almacena credenciales judiciales. | HU-06; EXC-01, EXC-02 |
@@ -407,7 +409,7 @@ restricción obligatoria de independencia respecto de la OJV.
 explícita y verificable la frontera entre el sistema interno y la plataforma
 judicial externa.
 
-#### 3.2.2 Extensión posterior al MVP para la versión 1
+#### 3.2.2 Capacidades complementarias integradas en la versión 1
 
 El issue #87 incorpora, sin modificar los once RF ni el porcentaje del MVP, una
 consulta de carga por responsable y distribuciones por etapa y estado. Los cuatro
@@ -425,6 +427,10 @@ necesarios de finalidades opcionales, conserva folio, versión, actor y estado,
 y deja la firma manuscrita y el respaldo fuera de la plataforma. Su texto debe
 ser aprobado por los socios antes de usar datos reales. La especificación se
 conserva en `docs/V1_DATA_AUTHORIZATION.md`.
+
+Cada generación conserva la versión de plantilla y recibe además una versión
+secuencial propia por cliente (`1.0`, `1.1`, `1.2`, ...). La hora de emisión se
+presenta explícitamente en la zona `America/Santiago`.
 
 ### 3.3 Requisitos no funcionales
 
