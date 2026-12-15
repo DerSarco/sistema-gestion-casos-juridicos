@@ -15,7 +15,10 @@ import {
   type PersistentCaseInput,
 } from "@/modules/cases/domain/persistent-case";
 import { isPartnerRole } from "@/modules/access/internal-role";
-import { parseChileDateTime } from "@/lib/chile-date-time";
+import {
+  type RelevantDateFormValues,
+  validateRelevantDateForm,
+} from "@/modules/cases/domain/relevant-date";
 
 export type CaseFormState = {
   status: "idle" | "invalid" | "error";
@@ -92,6 +95,9 @@ export async function saveCaseAction(
 }
 
 export type CaseLifecycleState = { status: "idle" | "error"; message?: string };
+export type RelevantDateFormState = CaseLifecycleState & {
+  values?: RelevantDateFormValues;
+};
 export async function changeCaseLifecycleAction(
   _previous: CaseLifecycleState,
   data: FormData,
@@ -172,56 +178,57 @@ export async function changeCaseStageAction(
 }
 
 export async function addRelevantDateAction(
-  _previous: CaseLifecycleState,
+  _previous: RelevantDateFormState,
   data: FormData,
-): Promise<CaseLifecycleState> {
-  const actor = await getServerActor();
-  const title = String(data.get("title") ?? "").trim();
-  const occursAt = String(data.get("occursAt") ?? "");
-  const source = String(data.get("source") ?? "").trim();
-  if (title.length < 3)
-    return {
-      status: "error",
-      message: "Ingresa un título de al menos 3 caracteres.",
-    };
+): Promise<RelevantDateFormState> {
+  const values: RelevantDateFormValues = {
+    caseId: String(data.get("caseId") ?? ""),
+    typeId: String(data.get("typeId") ?? ""),
+    typeCode: String(data.get("typeCode") ?? ""),
+    title: String(data.get("title") ?? "").trim(),
+    occursOn: String(data.get("occursOn") ?? "").trim(),
+    occursTime: String(data.get("occursTime") ?? "").trim(),
+    responsibleId: String(data.get("responsibleId") ?? ""),
+    source: String(data.get("source") ?? "").trim(),
+    notes: String(data.get("notes") ?? "").trim(),
+  };
+  const validation = validateRelevantDateForm(values);
+  if (!validation.input)
+    return { status: "error", message: validation.message, values };
+
   try {
-    parseChileDateTime(occursAt);
+    const actor = await getServerActor();
+    const result = await createPrismaCaseRepository(
+      actor.studyId,
+      actor,
+    ).addRelevantDate(
+      values.caseId,
+      {
+        typeId: values.typeId,
+        responsibleId: values.responsibleId,
+        title: values.title,
+        occursAt: validation.input.occursAt,
+        source: values.source,
+        notes: values.notes,
+      },
+      actor.id,
+    );
+    if (!result)
+      return {
+        status: "error",
+        message: "El caso, tipo o responsable no está disponible.",
+        values,
+      };
+    revalidatePath(`/casos/${result.internalCode}`);
+    redirect(`/casos/${result.internalCode}`, RedirectType.replace);
   } catch (error) {
+    if (error && typeof error === "object" && "digest" in error) throw error;
+    console.error("No fue posible registrar la fecha relevante.", error);
     return {
       status: "error",
       message:
-        error instanceof Error
-          ? error.message
-          : "Ingresa una fecha y hora válidas.",
+        "No fue posible guardar la fecha. Revisa los datos e intenta nuevamente.",
+      values,
     };
   }
-  if (
-    String(data.get("typeCode") ?? "") === "MANUAL_EXPIRY" &&
-    source.length < 3
-  )
-    return {
-      status: "error",
-      message: "La caducidad manual requiere indicar su fuente.",
-    };
-  const result = await createPrismaCaseRepository(
-    actor.studyId, actor,
-  ).addRelevantDate(
-    String(data.get("caseId") ?? ""),
-    {
-      typeId: String(data.get("typeId") ?? ""),
-      responsibleId: String(data.get("responsibleId") ?? ""),
-      title,
-      occursAt,
-      source,
-      notes: String(data.get("notes") ?? "").trim(),
-    },
-    actor.id,
-  );
-  if (!result)
-    return {
-      status: "error",
-      message: "El caso, tipo o responsable no está disponible.",
-    };
-  revalidatePath(`/casos/${result.internalCode}`);
-  redirect(`/casos/${result.internalCode}`, RedirectType.replace);
 }
