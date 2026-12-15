@@ -138,6 +138,7 @@ Escenario: Rechazar un caso activo incompleto
   Cuando el usuario intenta guardar el caso como activo
   Entonces el sistema no activa el caso
   Y muestra los campos que requieren corrección
+  Y conserva las selecciones válidas de cliente, materia, etapa y participantes
 
 Escenario: Impedir un caso nuevo para un cliente inactivo
   Dado que el cliente seleccionado se encuentra inactivo
@@ -161,6 +162,7 @@ Escenario: Consultar una ficha autorizada
   Dado que existe un caso dentro del alcance del usuario
   Cuando abre su ficha
   Entonces visualiza cliente, responsable, participantes, estado, etapa, procedimiento y fechas registradas
+  Y distingue como No aplica los antecedentes laborales ajenos a la materia
   Y puede acceder al historial básico del caso
 
 Escenario: Impedir una consulta no autorizada
@@ -193,9 +195,9 @@ Trazabilidad: `MVP-04`, RF-004, RF-006, RF-009, RNF-001, RNF-003.
 ```gherkin
 Escenario: Registrar un cambio válido
   Dado que existe un caso y una transición permitida entre las etapas validadas
-  Cuando el usuario selecciona el nuevo estado o etapa y confirma
+  Cuando el usuario selecciona la nueva etapa, indica un motivo y confirma
   Entonces el sistema actualiza el caso
-  Y agrega el cambio al historial con usuario y fecha
+  Y agrega al historial la etapa anterior, la nueva, el motivo, el usuario y la fecha
 
 Escenario: Registrar el recorrido según procedimiento
   Dado que el caso se encuentra judicializado
@@ -230,6 +232,8 @@ Escenario: Registrar una fecha válida
   Dado que existe un caso autorizado
   Cuando el usuario indica tipo, fecha, responsable y fuente u observación opcional
   Entonces el sistema incorpora la fecha a la ficha
+  Y presenta nuevamente la misma hora civil ingresada en Chile
+  Y muestra la observación cuando fue informada
   Y registra la acción en el historial
 
 Escenario: Registrar un tipo de fecha validado
@@ -265,6 +269,11 @@ Escenario: Proteger resultados
   Dado que un cliente está fuera del alcance del usuario
   Cuando ejecuta una búsqueda
   Entonces el cliente no aparece en los resultados
+
+Escenario: Limitar clientes visibles para Abogado
+  Dado que el usuario posee perfil Abogado
+  Cuando consulta el listado, un selector o una URL directa de cliente
+  Entonces obtiene solo clientes vinculados con casos donde participa activamente
 ```
 
 Trazabilidad: `MVP-07`, RF-003, RNF-001, RNF-007.
@@ -279,7 +288,7 @@ Trazabilidad: `MVP-07`, RF-003, RNF-001, RNF-007.
 
 ```gherkin
 Escenario: Registrar un cliente válido
-  Dado que el usuario dispone de datos ficticios o anonimizados
+  Dado que el usuario administrativo dispone de datos ficticios o anonimizados
   Cuando completa nombre, teléfono, origen o materia y RUT y guarda el formulario
   Entonces el sistema asigna un identificador interno al cliente
   Y permite omitir el correo electrónico
@@ -300,6 +309,12 @@ Escenario: Rechazar la desactivación para otros perfiles
   Dado que el usuario posee perfil Abogado, Asistente o Procurador
   Cuando intenta desactivar o reactivar un cliente
   Entonces el sistema rechaza la operación sin modificar la ficha
+
+Escenario: Rechazar el alta de cliente para Abogado
+  Dado que el usuario posee perfil Abogado
+  Cuando intenta abrir o enviar el formulario de alta de cliente
+  Entonces el sistema rechaza la operación
+  Y conserva el acceso a los clientes vinculados con sus casos
 ```
 
 Trazabilidad: `MVP-08`, RF-002, RF-009, RNF-001, RNF-003, RNF-004, RNF-008.

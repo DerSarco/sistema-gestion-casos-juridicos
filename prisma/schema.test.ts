@@ -18,6 +18,10 @@ const passwordMigration = readFileSync(
   "prisma/migrations/20261212023000_user_password_activation/migration.sql",
   "utf8",
 );
+const documentVersionMigration = readFileSync(
+  "prisma/migrations/20261214193000_authorization_document_version/migration.sql",
+  "utf8",
+);
 
 const model = (name: string) => {
   const match = schema.match(new RegExp(`model ${name} \\{([\\s\\S]*?)\\n\\}`));
@@ -82,9 +86,14 @@ describe("modelo de datos v2", () => {
     const authorization = model("AuthorizationDocument");
     expect(authorization).toContain("folio");
     expect(authorization).toContain("templateVersion");
+    expect(authorization).toContain("versionNumber");
     expect(authorization).toContain("archiveReference");
     expect(authorization).not.toMatch(/file|blob|signatureImage|signatureData/i);
     expect(authorizationMigration).toContain('FOREIGN KEY ("client_id", "study_id")');
+    expect(documentVersionMigration).toContain("ROW_NUMBER() OVER");
+    expect(documentVersionMigration).toContain(
+      '"authorization_documents_client_id_study_id_version_number_key"',
+    );
   });
 
   it("restringe perfiles canónicos e identificadores globales", () => {

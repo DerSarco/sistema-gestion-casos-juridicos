@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 import { DEFAULT_PAGE_SIZE, Pagination, clampPage } from "./pagination";
 import { PageHeading } from "./page-heading";
 
-export function ClientsScreen({ clients }: { clients: Client[] }) {
+export function ClientsScreen({ clients, canCreate = true }: { clients: Client[]; canCreate?: boolean }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"ALL" | "ACTIVE" | "INACTIVE">("ALL");
   const [page, setPage] = useState(1);
@@ -15,7 +15,7 @@ export function ClientsScreen({ clients }: { clients: Client[] }) {
   const currentPage = clampPage(page, filtered.length);
   const visibleClients = filtered.slice((currentPage - 1) * DEFAULT_PAGE_SIZE, currentPage * DEFAULT_PAGE_SIZE);
   return <>
-    <PageHeading title="Clientes" subtitle="Directorio persistente del estudio" action={<Link className="button button-primary" href="/clientes/nuevo">+ Nuevo cliente</Link>} />
+    <PageHeading title="Clientes" subtitle="Directorio persistente del estudio" action={canCreate ? <Link className="button button-primary" href="/clientes/nuevo">+ Nuevo cliente</Link> : undefined} />
     <div className="filters client-filters"><label className="search-field"><Icon name="search" /><span className="sr-only">Buscar clientes</span><input value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} placeholder="Buscar por nombre, RUT, contacto u origen..." /></label><select aria-label="Filtrar por actividad" value={status} onChange={(event) => { setStatus(event.target.value as typeof status); setPage(1); }}><option value="ALL">Todos los estados</option><option value="ACTIVE">Activos</option><option value="INACTIVE">Inactivos</option></select></div>
     {(query || status !== "ALL") && <button className="clear-filters" type="button" onClick={() => { setQuery(""); setStatus("ALL"); setPage(1); }}>Limpiar filtros</button>}
     <section className="table-card" aria-label="Listado de clientes" aria-live="polite">

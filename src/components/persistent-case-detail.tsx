@@ -5,6 +5,7 @@ import { getServerActor } from "@/infrastructure/auth/server-actor";
 import { AppShell } from "./app-shell";
 import { CaseLifecycleForm } from "./case-lifecycle-form";
 import { isPartnerRole } from "@/modules/access/internal-role";
+import { formatChileDateTime } from "@/lib/chile-date-time";
 export async function PersistentCaseDetail({
   legalCase,
   modal,
@@ -113,34 +114,37 @@ export async function PersistentCaseDetail({
             </header>
             {legalCase.history.length ? (
               <ol className="timeline" data-testid="case-history">
-                {legalCase.history.map((event) => (
-                  <li key={event.id}>
+                {legalCase.history.map((event) => {
+                  const fromStage = event.protectedValue?.fromStageName;
+                  const toStage = event.protectedValue?.toStageName;
+                  const transition =
+                    event.action === "CASE_STAGE_CHANGED" &&
+                    typeof fromStage === "string" &&
+                    typeof toStage === "string"
+                      ? `${fromStage} → ${toStage}`
+                      : null;
+                  return <li key={event.id}>
                     <strong>
                       {historyLabels[event.action] ?? "Acción registrada"}
                     </strong>
                     <time>
-                      {new Intl.DateTimeFormat("es-CL", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "America/Santiago",
-                      }).format(new Date(event.occurredAt))}
+                      {formatChileDateTime(event.occurredAt)}
                     </time>
                     <span>{event.actor}</span>
+                    {transition && <small>Transición: {transition}</small>}
                     {event.reason && <small>Motivo: {event.reason}</small>}
                   </li>
-                ))}
+                })}
               </ol>
             ) : (
               <p>Sin eventos registrados.</p>
             )}
           </section>
-          {(legalCase.matterCode === "DISMISSAL" ||
-            legalCase.matterCode === "COLLECTIVE") && (
-            <section className="card detail-card">
+          <section className="card detail-card">
               <header>
                 <h2>Antecedentes laborales</h2>
               </header>
-              <dl className="facts">
+              {legalCase.matterCode === "DISMISSAL" || legalCase.matterCode === "COLLECTIVE" ? <dl className="facts">
                 {legalCase.matterCode === "DISMISSAL" && (
                   <>
                     <div>
@@ -177,9 +181,8 @@ export async function PersistentCaseDetail({
                     </div>
                   </>
                 )}
-              </dl>
-            </section>
-          )}
+              </dl> : <p>No aplica para la materia seleccionada.</p>}
+          </section>
           <section className="card detail-card">
             <header>
               <h2>Observaciones</h2>
@@ -196,16 +199,13 @@ export async function PersistentCaseDetail({
                   <li key={item.id}>
                     <strong>{item.title}</strong>
                     <time>
-                      {new Intl.DateTimeFormat("es-CL", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                        timeZone: "America/Santiago",
-                      }).format(new Date(item.occursAt))}
+                      {formatChileDateTime(item.occursAt)}
                     </time>
                     <span>
                       {item.type} · {item.responsible}
                     </span>
                     {item.source && <small>Fuente: {item.source}</small>}
+                    {item.notes && <small>Nota: {item.notes}</small>}
                   </li>
                 ))}
               </ol>

@@ -2,6 +2,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { getPrismaClient } from "@/infrastructure/prisma/prisma-client";
 import type { ClientListFilters, ClientRepository } from "@/modules/clients/application/client-repository";
 import type { Client, ClientInput, ClientStatus } from "@/modules/clients/domain/client";
+import { isLawyerRole, type InternalRoleName } from "@/modules/access/internal-role";
 
 type Database = Pick<PrismaClient, "client" | "auditEvent" | "$transaction">;
 const clientSelection = { id: true, displayName: true, rutNormalized: true, phone: true, email: true, originMatter: true, status: true, statusChangedAt: true, statusReason: true, createdAt: true, updatedAt: true } as const;
@@ -12,13 +13,32 @@ function mapClient(record: ClientRecord): Client {
 }
 
 export class PrismaClientRepository implements ClientRepository {
-  constructor(private readonly database: Database, private readonly studyId: string) {}
+  constructor(
+    private readonly database: Database,
+    private readonly studyId: string,
+    private readonly viewer?: { id: string; role: InternalRoleName },
+  ) {}
+
+  private visibility() {
+    return this.viewer && isLawyerRole(this.viewer.role)
+      ? {
+          cases: {
+            some: {
+              participations: {
+                some: { participantId: this.viewer.id, endedAt: null },
+              },
+            },
+          },
+        }
+      : {};
+  }
 
   async list(filters: ClientListFilters = {}): Promise<Client[]> {
     const query = filters.query?.trim();
     const records = await this.database.client.findMany({
       where: {
         studyId: this.studyId,
+        ...this.visibility(),
         ...(filters.status && filters.status !== "ALL" ? { status: filters.status } : {}),
         ...(query ? { OR: [
           { displayName: { contains: query, mode: "insensitive" } },
@@ -35,7 +55,7 @@ export class PrismaClientRepository implements ClientRepository {
   }
 
   async findById(id: string): Promise<Client | null> {
-    const record = await this.database.client.findFirst({ where: { id, studyId: this.studyId }, select: clientSelection });
+    const record = await this.database.client.findFirst({ where: { id, studyId: this.studyId, ...this.visibility() }, select: clientSelection });
     return record ? mapClient(record as ClientRecord) : null;
   }
 
@@ -68,6 +88,9 @@ export class PrismaClientRepository implements ClientRepository {
   }
 }
 
-export function createPrismaClientRepository(studyId: string): PrismaClientRepository {
-  return new PrismaClientRepository(getPrismaClient(), studyId);
+export function createPrismaClientRepository(
+  studyId: string,
+  viewer?: { id: string; role: InternalRoleName },
+): PrismaClientRepository {
+  return new PrismaClientRepository(getPrismaClient(), studyId, viewer);
 }

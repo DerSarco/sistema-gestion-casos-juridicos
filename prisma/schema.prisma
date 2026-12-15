@@ -47,20 +47,20 @@ enum CatalogType {
 }
 
 model Study {
-  id                 String              @id @default(uuid()) @db.Uuid
-  name               String
-  active             Boolean             @default(true)
-  createdAt          DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt          DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  users              User[]
-  roles              Role[]
-  clients            Client[]
-  cases              LegalCase[]
-  catalogValues      CatalogValue[]
-  caseParticipations CaseParticipation[]
-  laborCaseData      LaborCaseData[]
-  relevantDates      RelevantDate[]
-  auditEvents        AuditEvent[]
+  id                     String                  @id @default(uuid()) @db.Uuid
+  name                   String
+  active                 Boolean                 @default(true)
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  users                  User[]
+  roles                  Role[]
+  clients                Client[]
+  cases                  LegalCase[]
+  catalogValues          CatalogValue[]
+  caseParticipations     CaseParticipation[]
+  laborCaseData          LaborCaseData[]
+  relevantDates          RelevantDate[]
+  auditEvents            AuditEvent[]
   authorizationDocuments AuthorizationDocument[]
 
   @@map("studies")
@@ -84,24 +84,24 @@ model Role {
 }
 
 model User {
-  id                     String              @id @default(uuid()) @db.Uuid
-  studyId                String              @map("study_id") @db.Uuid
-  roleId                 String              @map("role_id") @db.Uuid
-  displayName            String              @map("display_name")
-  accessIdentifier       String              @unique @map("access_identifier")
-  passwordHash           String?             @map("password_hash")
-  mustChangePassword     Boolean             @default(false) @map("must_change_password")
-  status                 UserStatus          @default(ACTIVE)
-  createdAt              DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt              DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
-  study                  Study               @relation(fields: [studyId], references: [id], onDelete: Restrict)
-  role                   Role                @relation(fields: [roleId, studyId], references: [id, studyId], onDelete: Restrict)
-  participations         CaseParticipation[] @relation("ParticipationUser")
-  assignedParticipations CaseParticipation[] @relation("ParticipationActor")
-  responsibleDates       RelevantDate[]
-  changedClients         Client[]            @relation("ClientLifecycleActor")
-  changedCases           LegalCase[]         @relation("CaseLifecycleActor")
-  auditEvents            AuditEvent[]
+  id                      String                  @id @default(uuid()) @db.Uuid
+  studyId                 String                  @map("study_id") @db.Uuid
+  roleId                  String                  @map("role_id") @db.Uuid
+  displayName             String                  @map("display_name")
+  accessIdentifier        String                  @unique @map("access_identifier")
+  passwordHash            String?                 @map("password_hash")
+  mustChangePassword      Boolean                 @default(false) @map("must_change_password")
+  status                  UserStatus              @default(ACTIVE)
+  createdAt               DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt               DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  study                   Study                   @relation(fields: [studyId], references: [id], onDelete: Restrict)
+  role                    Role                    @relation(fields: [roleId, studyId], references: [id, studyId], onDelete: Restrict)
+  participations          CaseParticipation[]     @relation("ParticipationUser")
+  assignedParticipations  CaseParticipation[]     @relation("ParticipationActor")
+  responsibleDates        RelevantDate[]
+  changedClients          Client[]                @relation("ClientLifecycleActor")
+  changedCases            LegalCase[]             @relation("CaseLifecycleActor")
+  auditEvents             AuditEvent[]
   generatedAuthorizations AuthorizationDocument[] @relation("AuthorizationGenerator")
   updatedAuthorizations   AuthorizationDocument[] @relation("AuthorizationUpdater")
 
@@ -112,23 +112,23 @@ model User {
 }
 
 model Client {
-  id                String       @id @default(uuid()) @db.Uuid
-  studyId           String       @map("study_id") @db.Uuid
-  type              ClientType   @default(PERSON)
-  displayName       String       @map("display_name")
-  rutNormalized     String       @map("rut_normalized")
-  phone             String
-  email             String?
-  originMatter      String       @map("origin_matter")
-  status            ClientStatus @default(ACTIVE)
-  statusChangedAt   DateTime?    @map("status_changed_at") @db.Timestamptz(3)
-  statusChangedById String?      @map("status_changed_by_id") @db.Uuid
-  statusReason      String?      @map("status_reason")
-  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  study             Study        @relation(fields: [studyId], references: [id], onDelete: Restrict)
-  statusChangedBy   User?        @relation("ClientLifecycleActor", fields: [statusChangedById, studyId], references: [id, studyId], onDelete: Restrict)
-  cases             LegalCase[]
+  id                     String                  @id @default(uuid()) @db.Uuid
+  studyId                String                  @map("study_id") @db.Uuid
+  type                   ClientType              @default(PERSON)
+  displayName            String                  @map("display_name")
+  rutNormalized          String                  @map("rut_normalized")
+  phone                  String
+  email                  String?
+  originMatter           String                  @map("origin_matter")
+  status                 ClientStatus            @default(ACTIVE)
+  statusChangedAt        DateTime?               @map("status_changed_at") @db.Timestamptz(3)
+  statusChangedById      String?                 @map("status_changed_by_id") @db.Uuid
+  statusReason           String?                 @map("status_reason")
+  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  study                  Study                   @relation(fields: [studyId], references: [id], onDelete: Restrict)
+  statusChangedBy        User?                   @relation("ClientLifecycleActor", fields: [statusChangedById, studyId], references: [id, studyId], onDelete: Restrict)
+  cases                  LegalCase[]
   authorizationDocuments AuthorizationDocument[]
 
   @@unique([id, studyId])
@@ -140,27 +140,29 @@ model Client {
 }
 
 model AuthorizationDocument {
-  id               String                       @id @default(uuid()) @db.Uuid
-  studyId          String                       @map("study_id") @db.Uuid
-  clientId         String                       @map("client_id") @db.Uuid
-  generatedById    String                       @map("generated_by_id") @db.Uuid
-  updatedById      String?                      @map("updated_by_id") @db.Uuid
-  folio             String
-  templateVersion   String                       @map("template_version")
-  status            AuthorizationDocumentStatus @default(PENDING_SIGNATURE)
-  snapshot          Json
-  deliveredAt       DateTime?                    @map("delivered_at") @db.Timestamptz(3)
-  signedAt          DateTime?                    @map("signed_at") @db.Timestamptz(3)
-  revokedAt         DateTime?                    @map("revoked_at") @db.Timestamptz(3)
-  archiveReference  String?                      @map("archive_reference")
-  createdAt         DateTime                     @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt         DateTime                     @updatedAt @map("updated_at") @db.Timestamptz(3)
-  study             Study                        @relation(fields: [studyId], references: [id], onDelete: Restrict)
-  client            Client                       @relation(fields: [clientId, studyId], references: [id, studyId], onDelete: Restrict)
-  generatedBy       User                         @relation("AuthorizationGenerator", fields: [generatedById, studyId], references: [id, studyId], onDelete: Restrict)
-  updatedBy         User?                        @relation("AuthorizationUpdater", fields: [updatedById, studyId], references: [id, studyId], onDelete: Restrict)
+  id               String                      @id @default(uuid()) @db.Uuid
+  studyId          String                      @map("study_id") @db.Uuid
+  clientId         String                      @map("client_id") @db.Uuid
+  generatedById    String                      @map("generated_by_id") @db.Uuid
+  updatedById      String?                     @map("updated_by_id") @db.Uuid
+  folio            String
+  templateVersion  String                      @map("template_version")
+  versionNumber    Int                         @map("version_number")
+  status           AuthorizationDocumentStatus @default(PENDING_SIGNATURE)
+  snapshot         Json
+  deliveredAt      DateTime?                   @map("delivered_at") @db.Timestamptz(3)
+  signedAt         DateTime?                   @map("signed_at") @db.Timestamptz(3)
+  revokedAt        DateTime?                   @map("revoked_at") @db.Timestamptz(3)
+  archiveReference String?                     @map("archive_reference")
+  createdAt        DateTime                    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt        DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(3)
+  study            Study                       @relation(fields: [studyId], references: [id], onDelete: Restrict)
+  client           Client                      @relation(fields: [clientId, studyId], references: [id, studyId], onDelete: Restrict)
+  generatedBy      User                        @relation("AuthorizationGenerator", fields: [generatedById, studyId], references: [id, studyId], onDelete: Restrict)
+  updatedBy        User?                       @relation("AuthorizationUpdater", fields: [updatedById, studyId], references: [id, studyId], onDelete: Restrict)
 
   @@unique([studyId, folio])
+  @@unique([clientId, studyId, versionNumber])
   @@unique([id, studyId])
   @@index([clientId, studyId, createdAt])
   @@index([studyId, status])

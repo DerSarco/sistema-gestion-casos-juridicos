@@ -1,10 +1,10 @@
 # Matriz de trazabilidad del MVP
 
-**Versión:** 1.7
+**Versión:** 1.8
 
-**Fecha:** 2026-12-12
+**Fecha:** 2026-12-14
 
-**Issues de revisión:** #61, #68, #74, #78 a #85, #146, #163
+**Issues de revisión:** #61, #68, #74, #78 a #85, #146, #163, #167, #168 y #173 a #178
 
 ## Criterio
 
@@ -32,14 +32,14 @@ no constituyen deuda, incumplimiento ni criterio de aceptación de esta iteraci�
 |---|---|---|---|
 | RF-001 | ALC-01; HU-01 | Acceso válido e inválido sin registro público; credencial temporal con cambio obligatorio | Implementado en #85 y reforzado en #163 con hash individual para cuentas nuevas |
 | RF-012 | ALC-01; HU-09 | Gestión reversible de usuarios, reinicio restringido de credenciales y alcance por participación | Implementado en #115 y reforzado en #163 |
-| RF-002 | ALC-02; HU-08; #78 | Campos mínimos validados y ciclo reversible exclusivo de Socio | Implementado y verificado en #80 y #85 |
-| RF-003 | ALC-02; HU-07, HU-08; #78 | Búsqueda, actividad y advertencia no bloqueante por nombre y origen | Implementado y verificado en #80 |
+| RF-002 | ALC-02; HU-08; #78, #167 | Campos mínimos validados, ciclo reversible exclusivo de Socio y alcance de clientes por participación del Abogado | Implementado y reforzado en #80, #85 y #167 |
+| RF-003 | ALC-02; HU-07, HU-08; #78, #167 | Búsqueda, actividad, advertencia no bloqueante y autorización uniforme en listado, selector y URL | Implementado y reforzado en #80 y #167 |
 | RF-004 | ALC-03; HU-03, HU-04; #78, #79 | Mínimos comunes y condicionales por materia; archivo reversible exclusivo de Socio | Implementado y verificado en #81 y #85 |
-| RF-005 | ALC-05; HU-03, HU-05; #78 | Nueve etapas, alternativa monitoria y cierre anticipado | Implementado y verificado en #81 y #83 |
+| RF-005 | ALC-05; HU-03, HU-05; #78, #177 | Nueve etapas, alternativa monitoria, motivo obligatorio y transición anterior/nueva | Implementado y reforzado en #81, #83 y #177 |
 | RF-006 | ALC-03; HU-04 | Consulta autorizada de ficha activa o archivada | Implementado y verificado en #81, #82 y #85 |
 | RF-007 | ALC-04; HU-03; #78 | Responsable socio o abogado, procurador de apoyo y distribución exclusiva de Socio | Implementado y verificado en #81 y #85 |
-| RF-008 | ALC-06; HU-06; #78 | Tipos validados y fecha manual sin cálculo de plazo | Implementado y verificado en #84 |
-| RF-009 | ALC-07; HU-04 a HU-06, HU-08; #78 | Historial de acciones validadas con motivo y valores relevantes | Implementado y verificado en #80, #81, #83 y #84 |
+| RF-008 | ALC-06; HU-06; #78, #174, #176 | Hora civil chilena, tipos validados, nota visible y fecha manual sin cálculo de plazo | Implementado y reforzado en #84, #174 y #176 |
+| RF-009 | ALC-07; HU-04 a HU-06, HU-08; #78, #177 | Historial con motivo obligatorio y valores anterior/nuevo para cambios de etapa | Implementado y reforzado en #80, #81, #83, #84 y #177 |
 | RF-010 | ALC-08; HU-02; #78 | Filtros combinables y orden por etapa y próxima fecha | Implementado y verificado en #82 |
 | RF-011 | EXC-01, EXC-02 | Auditoría sin clientes, secretos ni tráfico OJV | Restricción aplicada y verificada en los incrementos #80 a #85 |
 
@@ -93,6 +93,7 @@ integrada y ejecutada.
 | Endurecimiento v0.7.0 | RF-001, RF-006, RF-010, RF-012; RNF-001, RNF-002, RNF-004, RNF-006 | Roles canónicos con rechazo por defecto, identificador global y aislamiento de dos estudios ficticios | Issue #137; 59 rápidas, 9 PostgreSQL y 20 Playwright | Verificado técnicamente; no habilita datos reales |
 | Carga y aceptación v1.0 | Objetivo general, OE-03, OE-04; RF-001 a RF-012; RNF-001 a RNF-010 | 250 clientes y 250 casos ficticios por estudio, seed idempotente, prueba de volumen y protocolo de doce escenarios para los socios | Issue #146; `ACCEPTANCE_PARTNERS_v1.0.md` | Evidencia técnica disponible; ejecución y decisión externa continúan en #86 |
 | Credenciales individuales v1.0 | RF-001, RF-012; HU-01, HU-09; RNF-001, RNF-002, RNF-003 | Contraseña temporal, cambio obligatorio, reinicio por Socio solo para usuarios no Socio del mismo estudio y auditoría sin secretos | Issue #163; 80 rápidas, 13 PostgreSQL y 23 Playwright | Verificado técnicamente; aceptación externa continúa en #86 |
+| Cierre de aceptación v1.0.0 | RF-002, RF-003, RF-005, RF-008, RF-009, RF-012; RNF-001 a RNF-004 | Hora civil chilena, formulario estable, nota visible, transición trazable, versionado documental, mínimo privilegio y saneamiento de preproducción | Issues #167, #168 y #173 a #178; `ACCEPTANCE_v1.0.0.md` | Aceptación externa registrada con observaciones y correcciones trazadas |
 | Validación del corte v0.5.0 | RF-001 a RF-011; RNF-001 a RNF-010 | Base nueva, regresión completa, build y capturas con datos ficticios | Issue #86; `ACCEPTANCE_v0.5.0.md`; evidencia visual anonimizada | Validación técnica completa; aceptación de los socios pendiente |
 | Ocho pantallas de Stitch implementadas | HU-01 a HU-08; RNF-004, RNF-007, RNF-008 | Ocho rutas, navegación, revisión visual de escritorio y móvil, build y prueba estructural | #72 | Evidencia visual implementada; no suma porcentaje funcional sin persistencia y aceptación |
 | Flujos temporales de las ocho pantallas | HU-01 a HU-08; RNF-007 a RNF-010 | 16 pruebas unitarias y 7 Playwright: validaciones, creación y edición en memoria, filtros, modales accesibles y tres viewports | PR #75, issue #74 | Evidencia temporal integrada; mantiene 0 % funcional aceptado sin persistencia, autorización y aceptación |

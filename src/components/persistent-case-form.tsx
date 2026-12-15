@@ -51,7 +51,12 @@ export function PersistentCaseForm({
         title={current ? "Editar caso" : "Registrar caso"}
         subtitle="Registro interno persistente con trazabilidad"
       />
-      <form className="form-card" action={action} noValidate>
+      <form
+        key={`${state.status}-${JSON.stringify(state.values ?? {})}`}
+        className="form-card"
+        action={action}
+        noValidate
+      >
         {current && <input type="hidden" name="caseId" value={current.id} />}
         {(state.status === "invalid" || state.status === "error") && (
           <div className="error-summary" role="alert">

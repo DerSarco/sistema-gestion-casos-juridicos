@@ -89,6 +89,13 @@ test("AUTH-04 aísla los casos entre dos abogados ficticios", async ({ page }) =
   await expect(page.getByText("CASO-FICTICIO-002", { exact: true })).toHaveCount(0);
   await page.goto("/casos/CASO-FICTICIO-002");
   await expect(page.getByText("Caso no disponible")).toBeVisible();
+  await page.goto("/clientes");
+  await expect(page.getByText("Cliente Ficticio 01", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cliente Ficticio 03", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "+ Nuevo cliente" })).toHaveCount(0);
+  const blockedClient = await page.goto("/clientes/nuevo?cliente=10000000-0000-4000-8000-000000000302");
+  expect(blockedClient?.status()).toBe(404);
+  await page.goto("/casos");
   await page.locator(".demo-profile-switcher").getByLabel("Perfil").selectOption({ label: "Abogado Ficticio B" });
   await page.locator(".demo-profile-switcher").getByRole("button", { name: "Cambiar" }).click();
   await expect(page.locator(".user strong").filter({ hasText: "Abogado Ficticio B · Abogado" })).toBeVisible();
@@ -415,6 +422,8 @@ test("MVP-07 y MVP-08 buscan, validan, crean y editan con persistencia", async (
   await page.getByRole("link", { name: "Volver a editar" }).click();
   await expect(page.locator(".authorization-item")).toHaveCount(2);
   await expect(page.getByRole("heading", { name: "Historial de documentos (2)" })).toBeVisible();
+  await expect(page.locator(".authorization-item").nth(0)).toContainText("Versión 1.1");
+  await expect(page.locator(".authorization-item").nth(1)).toContainText("Versión 1.0");
   await page.getByLabel(/Nombre completo/).fill(updatedClientName);
   await page.getByRole("button", { name: "Guardar cliente" }).click();
   await expect(page.getByText(updatedClientName)).toBeVisible();
@@ -456,11 +465,19 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
   await page.getByLabel(/Inicio de relación laboral/).fill("2025-01-10");
   await page.getByLabel(/Fecha de despido/).fill("2026-10-10");
   await page.getByLabel(/^Etapa/).selectOption({ label: "Ingreso" });
-  await page.getByLabel(/^Título/).fill("Caso temporal verificable");
+  await page.getByLabel(/^Título/).fill("x");
   await page
     .getByLabel(/Responsable principal/)
     .selectOption({ label: "Abogado Ficticio A" });
   await page.getByRole("checkbox", { name: "Socio Ficticio A" }).check();
+  await page.getByRole("button", { name: "Guardar caso" }).click();
+  await expect(page.locator(".error-summary")).toContainText("Revise el formulario");
+  await expect(page.getByLabel(/Cliente activo/)).toHaveValue("10000000-0000-4000-8000-000000000301");
+  await expect(page.getByLabel(/Materia laboral/)).not.toHaveValue("");
+  await expect(page.getByLabel(/^Etapa/)).not.toHaveValue("");
+  await expect(page.getByLabel(/Responsable principal/)).toHaveValue("10000000-0000-4000-8000-000000000202");
+  await expect(page.getByRole("checkbox", { name: "Socio Ficticio A" })).toBeChecked();
+  await page.getByLabel(/^Título/).fill("Caso temporal verificable");
   await page.getByRole("button", { name: "Guardar caso" }).click();
   await expect(page.getByRole("heading", { name: /^CASO-/ })).toBeVisible();
   await expect(
@@ -514,6 +531,7 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
     .getByLabel(/^Responsable/)
     .selectOption({ label: "Abogado Ficticio A" });
   await page.getByLabel(/^Fuente/).fill("Documento ficticio revisado");
+  await page.getByLabel(/^Observación/).fill("Nota ficticia visible");
   await page.getByRole("button", { name: "Guardar fecha" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expect(page.getByText(dateTitle, { exact: true })).toBeVisible();
@@ -523,6 +541,9 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
       .filter({ hasText: dateTitle })
       .getByText("Fuente: Documento ficticio revisado"),
   ).toBeVisible();
+  const relevantDate = page.getByRole("listitem").filter({ hasText: dateTitle });
+  await expect(relevantDate).toContainText("10:30");
+  await expect(relevantDate).toContainText("Nota: Nota ficticia visible");
   await expect(page).toHaveURL(/\/casos\/CASO-FICTICIO-001$/);
 });
 
@@ -538,8 +559,15 @@ test("confirmar un modal no lo revive al navegar atrás", async ({ page }) => {
   await page.goto("/casos");
   await page.goto("/casos/CASO-FICTICIO-001/estado");
   await expect(page.getByRole("dialog")).toBeVisible();
+  const currentStage = (await page.locator(".current-state .tag").textContent())?.trim() ?? "Ingreso";
+  const targetStage = currentStage === "Clasificación" ? "Ingreso" : "Clasificación";
+  await page.getByLabel(/Nueva etapa/).selectOption({ label: targetStage });
+  await page.getByLabel(/Motivo u observación/).fill("Cambio ficticio verificado");
   await page.getByRole("button", { name: "Confirmar cambio" }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
+  const latestHistory = page.getByTestId("case-history").getByRole("listitem").first();
+  await expect(latestHistory).toContainText(`${currentStage} → ${targetStage}`);
+  await expect(latestHistory).toContainText("Cambio ficticio verificado");
 
   await page.goBack();
 

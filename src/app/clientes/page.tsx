@@ -9,10 +9,10 @@ export const instant = false;
 export default async function ClientsPage() {
   await connection();
   const actor = await getServerActor();
-  const clients = await createPrismaClientRepository(actor.studyId).list();
+  const clients = await createPrismaClientRepository(actor.studyId, actor).list();
   return (
     <AppShell active="clients">
-      <ClientsScreen clients={clients} />
+      <ClientsScreen clients={clients} canCreate={actor.role !== "Abogado"} />
     </AppShell>
   );
 }
