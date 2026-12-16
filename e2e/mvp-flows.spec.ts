@@ -527,12 +527,14 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
   await page.getByLabel(/^Tipo/).selectOption({ label: "Caducidad manual" });
   await page.getByLabel(/^Título/).fill(dateTitle);
   const datePicker = page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/);
-  const timePicker = page.getByLabel(/Hora \(24 horas\)/);
+  const hourPicker = page.getByLabel("Hora", { exact: true });
+  const minutePicker = page.getByLabel("Minuto", { exact: true });
   await expect(datePicker).toHaveAttribute("type", "date");
-  await expect(timePicker).toHaveAttribute("type", "time");
   await datePicker.fill("2026-12-15");
-  await timePicker.fill("09:15");
-  await timePicker.fill("10:30");
+  await hourPicker.selectOption("09");
+  await minutePicker.selectOption("15");
+  await hourPicker.selectOption("10");
+  await minutePicker.selectOption("30");
   await page.getByLabel(/^Fuente/).fill("Documento ficticio revisado");
   await page.getByLabel(/^Observación/).fill("Nota ficticia visible");
   await page.getByRole("button", { name: "Guardar fecha" }).click();
@@ -543,7 +545,8 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
   ).toBeVisible();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(datePicker).toHaveValue("2026-12-15");
-  await expect(timePicker).toHaveValue("10:30");
+  await expect(hourPicker).toHaveValue("10");
+  await expect(minutePicker).toHaveValue("30");
   await page
     .getByLabel(/^Responsable/)
     .selectOption({ label: "Abogado Ficticio A" });
@@ -570,13 +573,14 @@ test("P5 mantiene los selectores de fecha y hora dentro del modal móvil", async
 
   const dialog = page.getByRole("dialog");
   const datePicker = page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/);
-  const timePicker = page.getByLabel(/Hora \(24 horas\)/);
+  const hourPicker = page.getByLabel("Hora", { exact: true });
+  const minutePicker = page.getByLabel("Minuto", { exact: true });
 
   await expect(dialog).toBeVisible();
   await expect(datePicker).toBeVisible();
-  await expect(timePicker).toBeVisible();
+  await expect(hourPicker).toBeVisible();
+  await expect(minutePicker).toBeVisible();
   await expect(datePicker).toHaveAttribute("type", "date");
-  await expect(timePicker).toHaveAttribute("type", "time");
   await expect
     .poll(() =>
       dialog.evaluate((element) => element.scrollWidth <= element.clientWidth),
