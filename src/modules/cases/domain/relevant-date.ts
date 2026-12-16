@@ -1,4 +1,4 @@
-import { chileDateTimeFromDisplay } from "@/lib/chile-date-time";
+import { chileDateTimeFromInputs } from "@/lib/chile-date-time";
 
 export type RelevantDateFormValues = {
   caseId: string;
@@ -31,7 +31,7 @@ export function validateRelevantDateForm(
 
   let occursAt: string;
   try {
-    occursAt = chileDateTimeFromDisplay(values.occursOn, values.occursTime);
+    occursAt = chileDateTimeFromInputs(values.occursOn, values.occursTime);
   } catch (error) {
     return {
       message:
