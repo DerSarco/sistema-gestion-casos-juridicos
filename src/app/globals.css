@@ -133,6 +133,8 @@ tbody tr:hover { background: #f8fafc; }
 .field em { float: right; color: var(--muted); font-style: normal; font-weight: 400; }
 .field input, .field select, .field textarea { width: 100%; min-height: 44px; padding: .7rem .8rem; border: 1px solid #d5dae2; border-radius: 8px; background: #fff; color: var(--ink); }
 .field textarea { min-height: 96px; resize: vertical; }
+.time-selectors { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .45rem; }
+.time-selectors > span { color: var(--muted); font-weight: 800; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .form-actions { display: flex; justify-content: flex-end; gap: .7rem; padding-top: 1rem; border-top: 1px solid #e8ebf0; }
 .notice { display: flex; gap: .4rem; flex-direction: column; padding: 1rem 1.1rem; border: 1px solid #d5e1f4; border-radius: 9px; background: var(--soft); color: #29445d; }
