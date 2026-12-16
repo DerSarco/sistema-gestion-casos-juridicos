@@ -15,6 +15,13 @@ type Option = {
   code?: string;
 };
 
+const HOURS = Array.from({ length: 24 }, (_, value) =>
+  String(value).padStart(2, "0"),
+);
+const MINUTES = Array.from({ length: 60 }, (_, value) =>
+  String(value).padStart(2, "0"),
+);
+
 export function RelevantDateForm({
   legalCase,
   types,
@@ -28,6 +35,8 @@ export function RelevantDateForm({
     status: "idle",
   } as RelevantDateFormState);
   const [selectedTypeId, setSelectedTypeId] = useState("");
+  const [selectedHour, setSelectedHour] = useState("");
+  const [selectedMinute, setSelectedMinute] = useState("");
   const typeId = selectedTypeId || state.values?.typeId || "";
   const selectedType = types.find((item) => item.id === typeId);
   const closeHref = `/casos/${legalCase.internalCode}`;
@@ -91,20 +100,57 @@ export function RelevantDateForm({
               defaultValue={state.values?.occursOn ?? ""}
             />
           </label>
-          <label className="field">
+          <div className="field">
             <span>
               Hora (24 horas) <b>*</b>
             </span>
             <input
-              type="time"
+              type="hidden"
               name="occursTime"
-              lang="es-CL"
-              autoComplete="off"
-              step="60"
-              required
-              defaultValue={state.values?.occursTime ?? ""}
+              value={
+                selectedHour && selectedMinute
+                  ? `${selectedHour}:${selectedMinute}`
+                  : ""
+              }
             />
-          </label>
+            <div
+              className="time-selectors"
+              role="group"
+              aria-label="Hora (24 horas)"
+            >
+              <label>
+                <span className="sr-only">Hora</span>
+                <select
+                  aria-label="Hora"
+                  value={selectedHour}
+                  onChange={(event) => setSelectedHour(event.target.value)}
+                >
+                  <option value="">Hora</option>
+                  {HOURS.map((hour) => (
+                    <option key={hour} value={hour}>
+                      {hour}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <span aria-hidden="true">:</span>
+              <label>
+                <span className="sr-only">Minuto</span>
+                <select
+                  aria-label="Minuto"
+                  value={selectedMinute}
+                  onChange={(event) => setSelectedMinute(event.target.value)}
+                >
+                  <option value="">Minuto</option>
+                  {MINUTES.map((minute) => (
+                    <option key={minute} value={minute}>
+                      {minute}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
         </div>
         <label className="field">
           <span>
