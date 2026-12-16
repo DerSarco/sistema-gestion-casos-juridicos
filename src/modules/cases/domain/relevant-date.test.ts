@@ -9,7 +9,7 @@ const values: RelevantDateFormValues = {
   typeId: "10000000-0000-4000-8000-000000000201",
   typeCode: "MANUAL_EXPIRY",
   title: "Audiencia ficticia",
-  occursOn: "20/01/2027",
+  occursOn: "2027-01-20",
   occursTime: "18:45",
   responsibleId: "10000000-0000-4000-8000-000000000101",
   source: "Documento ficticio",
