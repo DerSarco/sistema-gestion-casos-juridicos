@@ -79,23 +79,19 @@ export function parseChileDateTime(value: string): Date {
   return result;
 }
 
-export function chileDateTimeFromDisplay(
-  displayDate: string,
-  displayTime: string,
+export function chileDateTimeFromInputs(
+  dateValue: string,
+  timeValue: string,
 ): string {
-  const dateMatch = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(
-    displayDate.trim(),
-  );
-  if (!dateMatch)
-    throw new Error("Ingresa la fecha en formato DD/MM/AAAA.");
+  const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue.trim());
+  if (!dateMatch) throw new Error("Selecciona una fecha válida.");
 
   const timeMatch = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(
-    displayTime.trim(),
+    timeValue.trim(),
   );
-  if (!timeMatch)
-    throw new Error("Ingresa la hora en formato HH:mm.");
+  if (!timeMatch) throw new Error("Selecciona una hora válida.");
 
-  const [, day, month, year] = dateMatch;
+  const [, year, month, day] = dateMatch;
   const [, hour, minute] = timeMatch;
   const localDateTime = `${year}-${month}-${day}T${hour}:${minute}`;
 

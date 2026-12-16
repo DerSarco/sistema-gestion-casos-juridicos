@@ -83,11 +83,11 @@ export function RelevantDateForm({
               Fecha (DD/MM/AAAA) <b>*</b>
             </span>
             <input
-              type="text"
+              type="date"
               name="occursOn"
-              inputMode="numeric"
+              lang="es-CL"
               autoComplete="off"
-              placeholder="DD/MM/AAAA"
+              required
               defaultValue={state.values?.occursOn ?? ""}
             />
           </label>
@@ -96,11 +96,12 @@ export function RelevantDateForm({
               Hora (24 horas) <b>*</b>
             </span>
             <input
-              type="text"
+              type="time"
               name="occursTime"
-              inputMode="numeric"
+              lang="es-CL"
               autoComplete="off"
-              placeholder="HH:mm"
+              step="60"
+              required
               defaultValue={state.values?.occursTime ?? ""}
             />
           </label>

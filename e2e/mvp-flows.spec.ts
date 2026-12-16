@@ -526,9 +526,13 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.getByLabel(/^Tipo/).selectOption({ label: "Caducidad manual" });
   await page.getByLabel(/^Título/).fill(dateTitle);
-  await page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/).fill("15/12/2026");
-  await page.getByLabel(/Hora \(24 horas\)/).fill("09:15");
-  await page.getByLabel(/Hora \(24 horas\)/).fill("10:30");
+  const datePicker = page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/);
+  const timePicker = page.getByLabel(/Hora \(24 horas\)/);
+  await expect(datePicker).toHaveAttribute("type", "date");
+  await expect(timePicker).toHaveAttribute("type", "time");
+  await datePicker.fill("2026-12-15");
+  await timePicker.fill("09:15");
+  await timePicker.fill("10:30");
   await page.getByLabel(/^Fuente/).fill("Documento ficticio revisado");
   await page.getByLabel(/^Observación/).fill("Nota ficticia visible");
   await page.getByRole("button", { name: "Guardar fecha" }).click();
@@ -538,10 +542,8 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
       .filter({ hasText: "Selecciona un responsable" }),
   ).toBeVisible();
   await expect(page.getByRole("dialog")).toBeVisible();
-  await expect(page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/)).toHaveValue(
-    "15/12/2026",
-  );
-  await expect(page.getByLabel(/Hora \(24 horas\)/)).toHaveValue("10:30");
+  await expect(datePicker).toHaveValue("2026-12-15");
+  await expect(timePicker).toHaveValue("10:30");
   await page
     .getByLabel(/^Responsable/)
     .selectOption({ label: "Abogado Ficticio A" });
@@ -558,6 +560,28 @@ test("P5 registra una caducidad manual sin calcular plazos", async ({
   await expect(relevantDate).toContainText("10:30");
   await expect(relevantDate).toContainText("Nota: Nota ficticia visible");
   await expect(page).toHaveURL(/\/casos\/CASO-FICTICIO-001$/);
+});
+
+test("P5 mantiene los selectores de fecha y hora dentro del modal móvil", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/casos/CASO-FICTICIO-001/fechas/nueva");
+
+  const dialog = page.getByRole("dialog");
+  const datePicker = page.getByLabel(/Fecha \(DD\/MM\/AAAA\)/);
+  const timePicker = page.getByLabel(/Hora \(24 horas\)/);
+
+  await expect(dialog).toBeVisible();
+  await expect(datePicker).toBeVisible();
+  await expect(timePicker).toBeVisible();
+  await expect(datePicker).toHaveAttribute("type", "date");
+  await expect(timePicker).toHaveAttribute("type", "time");
+  await expect
+    .poll(() =>
+      dialog.evaluate((element) => element.scrollWidth <= element.clientWidth),
+    )
+    .toBe(true);
 });
 
 test("el modal gestiona foco y Escape", async ({ page }) => {
