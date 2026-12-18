@@ -487,7 +487,9 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
   });
   await responsibleCombobox.fill("abogado ficticio a");
   await expect(
-    page.getByRole("option", { name: "Abogado Ficticio A", exact: true }),
+    page
+      .locator(".responsible-dropdown")
+      .getByRole("option", { name: "Abogado Ficticio A", exact: true }),
   ).toBeVisible();
   await responsibleCombobox.press("Enter");
   const participantCombobox = page.getByRole("combobox", {
