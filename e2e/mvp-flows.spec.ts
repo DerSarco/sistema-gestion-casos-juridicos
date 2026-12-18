@@ -374,9 +374,33 @@ test("V1-01 consulta carga y exporta un CSV minimizado como Socio", async ({
   const reportResponsible = page.getByRole("combobox", {
     name: "Responsable",
   });
+  const reportStage = page.getByRole("combobox", {
+    name: "Etapa",
+    exact: true,
+  });
+  const reportStatus = page.getByRole("combobox", {
+    name: "Estado",
+    exact: true,
+  });
+  const visualSignatures = await Promise.all(
+    [reportResponsible, reportStage, reportStatus].map((control) =>
+      control.evaluate((element) => {
+        const style = getComputedStyle(element);
+        return [
+          element.getBoundingClientRect().height,
+          style.borderColor,
+          style.borderRadius,
+          style.backgroundColor,
+          style.color,
+          style.fontSize,
+        ].join("|");
+      }),
+    ),
+  );
+  expect(new Set(visualSignatures).size).toBe(1);
   await reportResponsible.fill("abogado ficticio a");
   await reportResponsible.press("Enter");
-  await page.getByRole("combobox", { name: "Etapa", exact: true }).selectOption({ label: "Ingreso" });
+  await reportStage.selectOption({ label: "Ingreso" });
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/responsable=10000000-0000-4000-8000-000000000202/);
   await expect(page).toHaveURL(/etapa=Ingreso/);
