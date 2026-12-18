@@ -19,6 +19,19 @@ export function ReportsScreen({
         action={
           canExport ? (
             <form action="/reportes/exportar" method="post">
+              {filters.responsibleId && (
+                <input
+                  type="hidden"
+                  name="responsable"
+                  value={filters.responsibleId}
+                />
+              )}
+              {filters.stage && (
+                <input type="hidden" name="etapa" value={filters.stage} />
+              )}
+              {filters.status && (
+                <input type="hidden" name="estado" value={filters.status} />
+              )}
               <button className="button button-primary" type="submit">
                 Exportar CSV
               </button>
@@ -30,8 +43,9 @@ export function ReportsScreen({
         <strong>Reporte operativo minimizado</strong>
         <span>
           No incluye RUT, contacto, antecedentes laborales ni conexión con la
-          OJV. El Socio exporta el estudio completo y cada Abogado únicamente
-          sus casos asignados. Toda exportación queda auditada.
+          OJV. La exportación respeta los filtros activos. El Socio consulta el
+          estudio completo y cada Abogado únicamente sus casos asignados. Toda
+          exportación queda auditada.
         </span>
       </aside>
       <form className="report-filters card" method="get">

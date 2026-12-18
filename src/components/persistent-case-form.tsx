@@ -3,7 +3,9 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { saveCaseAction, type CaseFormState } from "@/app/casos/actions";
 import type { PersistentCase } from "@/modules/cases/domain/persistent-case";
+import { ClientCombobox } from "./client-combobox";
 import { PageHeading } from "./page-heading";
+import { ParticipantMultiselect } from "./participant-multiselect";
 
 type Option = {
   id: string;
@@ -30,6 +32,8 @@ export function PersistentCaseForm({
   const [state, action, pending] = useActionState(saveCaseAction, {
     status: "idle",
   } as CaseFormState);
+  const selectedClientId =
+    state.values?.clientId ?? current?.clientId ?? "";
   const initialMatterId = state.values?.matterId ?? current?.matterId ?? "";
   const [matterId, setMatterId] = useState(initialMatterId);
   const matterCode = options.matters.find((item) => item.id === matterId)?.code;
@@ -37,11 +41,17 @@ export function PersistentCaseForm({
     key: keyof NonNullable<CaseFormState["values"]>,
     fallback = "",
   ) => state.values?.[key] ?? fallback;
-  const selectedParticipants =
+  const initialSelectedParticipants =
     state.values?.participantIds ??
     current?.participants.map((participant) => participant.id) ??
     [];
+  const [participantIds, setParticipantIds] = useState(
+    initialSelectedParticipants,
+  );
   const fixedResponsibleId = current?.responsibleId ?? actorId;
+  const initialResponsibleId =
+    state.values?.responsibleId ?? current?.responsibleId ?? "";
+  const [responsibleId, setResponsibleId] = useState(initialResponsibleId);
   const responsibleUsers = canDistribute
     ? options.users
     : options.users.filter((item) => item.id === fixedResponsibleId);
@@ -64,22 +74,14 @@ export function PersistentCaseForm({
             <span>{state.message ?? Object.values(state.errors ?? {})[0]}</span>
           </div>
         )}
-        <label className="field">
-          <span>
-            Cliente activo <b>*</b>
-          </span>
-          <select
-            name="clientId"
-            defaultValue={value("clientId", current?.clientId)}
-          >
-            <option value="">Seleccionar cliente…</option>
-            {options.clients.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.displayName}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ClientCombobox
+          options={options.clients.map((item) => ({
+            id: item.id,
+            displayName: item.displayName ?? "Cliente sin nombre",
+          }))}
+          initialSelectedId={selectedClientId}
+          error={state.errors?.clientId}
+        />
         <div className="form-grid">
           <label className="field">
             <span>
@@ -227,7 +229,14 @@ export function PersistentCaseForm({
           </span>
           <select
             name="responsibleId"
-            defaultValue={value("responsibleId", current?.responsibleId)}
+            value={responsibleId}
+            onChange={(event) => {
+              const nextResponsibleId = event.target.value;
+              setResponsibleId(nextResponsibleId);
+              setParticipantIds((currentIds) =>
+                currentIds.filter((id) => id !== nextResponsibleId),
+              );
+            }}
           >
             <option value="">Seleccionar responsable…</option>
             {responsibleUsers.map((item) => (
@@ -243,20 +252,19 @@ export function PersistentCaseForm({
             <p className="muted">
               Opcional. El responsable principal no debe seleccionarse nuevamente.
             </p>
-            {options.users.map((item) => (
-              <label className="checkbox" key={item.id}>
-                <input
-                  type="checkbox"
-                  name="participantIds"
-                  value={item.id}
-                  defaultChecked={selectedParticipants.includes(item.id)}
-                />
-                <span>{item.displayName}</span>
-              </label>
-            ))}
+            <ParticipantMultiselect
+              options={options.users.map((item) => ({
+                id: item.id,
+                displayName: item.displayName ?? "Usuario sin nombre",
+              }))}
+              selectedIds={participantIds}
+              onSelectedIdsChange={setParticipantIds}
+              excludedId={responsibleId}
+              error={state.errors?.participantIds}
+            />
           </fieldset>
         ) : (
-          selectedParticipants.map((participantId) => (
+          participantIds.map((participantId) => (
             <input
               key={participantId}
               type="hidden"
