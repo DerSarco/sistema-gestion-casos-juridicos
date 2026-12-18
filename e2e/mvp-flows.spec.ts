@@ -397,7 +397,7 @@ test("V1-01 consulta carga y exporta un CSV minimizado como Socio", async ({
       }),
     ),
   );
-  expect(new Set(visualSignatures)).toHaveLength(1);
+  expect(new Set(visualSignatures).size).toBe(1);
   await reportResponsible.fill("abogado ficticio a");
   await reportResponsible.press("Enter");
   await reportStage.selectOption({ label: "Ingreso" });
