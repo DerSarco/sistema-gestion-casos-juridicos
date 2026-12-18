@@ -200,6 +200,24 @@ test("la carga sintética cubre materias, etapas y fechas en ambos estudios", as
   }
 });
 
+test("el catálogo presenta materias jurídicas sin marcas de datos de prueba", async () => {
+  const result = await pool.query<{ code: string; name: string }>(`
+    SELECT DISTINCT code, name
+    FROM catalog_values
+    WHERE type = 'MATTER'
+    ORDER BY code
+  `);
+
+  assert.deepEqual(result.rows, [
+    { code: "ANTI_UNION", name: "Práctica antisindical" },
+    { code: "COLLECTION", name: "Cobranza laboral" },
+    { code: "COLLECTIVE", name: "Gestión colectiva" },
+    { code: "DISMISSAL", name: "Despido" },
+    { code: "GUARDIANSHIP", name: "Tutela laboral" },
+    { code: "OTHER", name: "Otra materia laboral" },
+  ]);
+});
+
 test("la carga sintética no contiene correos reales ni RUT válidos", async () => {
   const clients = await pool.query<{
     display_name: string;

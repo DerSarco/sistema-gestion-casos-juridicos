@@ -60,12 +60,12 @@ const ids = {
 };
 
 const catalogDefinitions = [
-  [CatalogType.MATTER, "DISMISSAL", "Despido ficticio"],
-  [CatalogType.MATTER, "GUARDIANSHIP", "Tutela laboral ficticia"],
-  [CatalogType.MATTER, "ANTI_UNION", "Práctica antisindical ficticia"],
-  [CatalogType.MATTER, "COLLECTIVE", "Gestión colectiva ficticia"],
-  [CatalogType.MATTER, "COLLECTION", "Cobranza laboral ficticia"],
-  [CatalogType.MATTER, "OTHER", "Otra materia laboral ficticia"],
+  [CatalogType.MATTER, "DISMISSAL", "Despido"],
+  [CatalogType.MATTER, "GUARDIANSHIP", "Tutela laboral"],
+  [CatalogType.MATTER, "ANTI_UNION", "Práctica antisindical"],
+  [CatalogType.MATTER, "COLLECTIVE", "Gestión colectiva"],
+  [CatalogType.MATTER, "COLLECTION", "Cobranza laboral"],
+  [CatalogType.MATTER, "OTHER", "Otra materia laboral"],
   [CatalogType.CASE_NATURE, "INDIVIDUAL", "Individual"],
   [CatalogType.CASE_NATURE, "COLLECTIVE", "Colectiva"],
   [CatalogType.CASE_STATUS, "ENTERED", "Ingresado"],
