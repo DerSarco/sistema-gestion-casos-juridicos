@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 const demoPassword = process.env.DEMO_LOGIN_PASSWORD;
@@ -374,12 +375,17 @@ test("V1-01 consulta carga y exporta un CSV minimizado como Socio", async ({
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
   await expect(page).toHaveURL(/etapa=Ingreso/);
   await expect(page.getByRole("heading", { name: "Casos por etapa" })).toBeVisible();
-  const response = await page.request.post("/reportes/exportar");
-  expect(response.status()).toBe(200);
-  expect(response.headers()["content-type"]).toContain("text/csv");
-  const csv = await response.text();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Exportar CSV" }).click();
+  const download = await downloadPromise;
+  const downloadPath = await download.path();
+  expect(downloadPath).not.toBeNull();
+  const csv = await readFile(downloadPath!, "utf8");
   expect(csv).toContain("Código interno");
   expect(csv).toContain("CASO-FICTICIO-001");
+  expect(csv).not.toContain("CASO-FICTICIO-002");
+  for (const row of csv.trim().split("\r\n").slice(1))
+    expect(row).toContain('"Ingreso"');
   expect(csv).not.toMatch(/RUT|correo|teléfono|Cliente Ficticio/i);
 });
 
@@ -455,9 +461,19 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
   await expect(page.locator(".error-summary")).toContainText(
     "Revise el formulario",
   );
-  await page
-    .getByLabel(/Cliente activo/)
-    .selectOption({ label: "Cliente Ficticio 01" });
+  const clientCombobox = page.getByRole("combobox", {
+    name: /Cliente activo/,
+  });
+  await clientCombobox.fill("cliente ficticio 01");
+  await expect(
+    page.getByRole("option", { name: "Cliente Ficticio 01", exact: true }),
+  ).toBeVisible();
+  await clientCombobox.press("ArrowDown");
+  await clientCombobox.press("Enter");
+  await expect(clientCombobox).toHaveValue("Cliente Ficticio 01");
+  await expect(page.locator('input[name="clientId"]')).toHaveValue(
+    "10000000-0000-4000-8000-000000000301",
+  );
   await page
     .getByLabel(/Materia laboral/)
     .selectOption({ label: "Despido ficticio" });
@@ -469,14 +485,29 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
   await page
     .getByLabel(/Responsable principal/)
     .selectOption({ label: "Abogado Ficticio A" });
-  await page.getByRole("checkbox", { name: "Socio Ficticio A" }).check();
+  const participantCombobox = page.getByRole("combobox", {
+    name: "Buscar participante de apoyo",
+  });
+  await participantCombobox.fill("socio ficticio a");
+  await participantCombobox.press("Enter");
+  await expect(
+    page.getByRole("list", { name: "Participantes seleccionados" }),
+  ).toContainText("Socio Ficticio A");
   await page.getByRole("button", { name: "Guardar caso" }).click();
   await expect(page.locator(".error-summary")).toContainText("Revise el formulario");
-  await expect(page.getByLabel(/Cliente activo/)).toHaveValue("10000000-0000-4000-8000-000000000301");
+  await expect(clientCombobox).toHaveValue("Cliente Ficticio 01");
+  await expect(page.locator('input[name="clientId"]')).toHaveValue(
+    "10000000-0000-4000-8000-000000000301",
+  );
   await expect(page.getByLabel(/Materia laboral/)).not.toHaveValue("");
   await expect(page.getByLabel(/^Etapa/)).not.toHaveValue("");
   await expect(page.getByLabel(/Responsable principal/)).toHaveValue("10000000-0000-4000-8000-000000000202");
-  await expect(page.getByRole("checkbox", { name: "Socio Ficticio A" })).toBeChecked();
+  await expect(page.locator('input[name="participantIds"]')).toHaveValue(
+    "10000000-0000-4000-8000-000000000201",
+  );
+  await expect(
+    page.getByRole("list", { name: "Participantes seleccionados" }),
+  ).toContainText("Socio Ficticio A");
   await page.getByLabel(/^Título/).fill("Caso temporal verificable");
   await page.getByRole("button", { name: "Guardar caso" }).click();
   await expect(page.getByRole("heading", { name: /^CASO-/ })).toBeVisible();
@@ -516,6 +547,43 @@ test("P3 combina filtros y oculta casos no disponibles", async ({ page }) => {
   await page.goto("/casos/CASO-NO-DISPONIBLE");
   await expect(page.getByText("Caso no disponible")).toBeVisible();
   await expect(page.getByText(/no pertenece al estudio/)).toBeVisible();
+});
+
+test("P2 filtra clientes y mantiene el combobox dentro del formulario móvil", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/casos/nuevo");
+  const combobox = page.getByRole("combobox", { name: /Cliente activo/ });
+
+  await combobox.fill("cliente inexistente");
+  await expect(page.getByText("No hay clientes coincidentes.")).toBeVisible();
+  await combobox.press("Escape");
+  await expect(combobox).toHaveAttribute("aria-expanded", "false");
+
+  await combobox.fill("ficticio 03");
+  await expect(
+    page.getByRole("option", { name: "Cliente Ficticio 03", exact: true }),
+  ).toBeVisible();
+  await combobox.press("Enter");
+  await expect(page.locator('input[name="clientId"]')).toHaveValue(
+    "10000000-0000-4000-8000-000000000302",
+  );
+  const participantCombobox = page.getByRole("combobox", {
+    name: "Buscar participante de apoyo",
+  });
+  await participantCombobox.fill("socio ficticio a");
+  await participantCombobox.press("Enter");
+  await expect(
+    page.getByRole("list", { name: "Participantes seleccionados" }),
+  ).toContainText("Socio Ficticio A");
+  await expect
+    .poll(() =>
+      page.locator(".form-card").evaluate(
+        (element) => element.scrollWidth <= element.clientWidth,
+      ),
+    )
+    .toBe(true);
 });
 
 test("P5 registra una caducidad manual sin calcular plazos", async ({
