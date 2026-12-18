@@ -5,6 +5,19 @@ import type { PersistentCase } from "@/modules/cases/domain/persistent-case";
 import { Icon } from "./icons";
 import { DEFAULT_PAGE_SIZE, Pagination, clampPage } from "./pagination";
 import { PageHeading } from "./page-heading";
+import { FilterCombobox } from "./filter-combobox";
+
+function uniqueOptions(
+  cases: PersistentCase[],
+  key: "clientId" | "responsibleId" | "stageId",
+  label: "clientName" | "responsible" | "stage",
+) {
+  return Array.from(
+    new Map(cases.map((item) => [item[key], item[label]])).entries(),
+  )
+    .sort((left, right) => left[1].localeCompare(right[1], "es-CL"))
+    .map(([id, displayName]) => ({ id, displayName }));
+}
 
 export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
   const [query, setQuery] = useState("");
@@ -13,13 +26,15 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
   const [responsibleId, setResponsibleId] = useState("ALL");
   const [stageId, setStageId] = useState("ALL");
   const [page, setPage] = useState(1);
-  const uniqueOptions = <K extends "clientId" | "responsibleId" | "stageId">(
-    key: K,
-    label: "clientName" | "responsible" | "stage",
-  ) =>
-    Array.from(
-      new Map(cases.map((item) => [item[key], item[label]])).entries(),
-    ).sort((left, right) => left[1].localeCompare(right[1], "es-CL"));
+  const [filterResetVersion, setFilterResetVersion] = useState(0);
+  const clientOptions = useMemo(
+    () => uniqueOptions(cases, "clientId", "clientName"),
+    [cases],
+  );
+  const responsibleOptions = useMemo(
+    () => uniqueOptions(cases, "responsibleId", "responsible"),
+    [cases],
+  );
   const filtered = useMemo(
     () =>
       cases.filter(
@@ -60,39 +75,33 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
             placeholder="Buscar por código, cliente o materia…"
           />
         </label>
-        <select
-          aria-label="Filtrar por cliente"
-          value={clientId}
-          onChange={(event) => { setClientId(event.target.value); setPage(1); }}
-        >
-          <option value="ALL">Todos los clientes</option>
-          {uniqueOptions("clientId", "clientName").map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Filtrar por responsable"
-          value={responsibleId}
-          onChange={(event) => { setResponsibleId(event.target.value); setPage(1); }}
-        >
-          <option value="ALL">Todos los responsables</option>
-          {uniqueOptions("responsibleId", "responsible").map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
-            </option>
-          ))}
-        </select>
+        <FilterCombobox
+          key={`client-${filterResetVersion}`}
+          label="Filtrar por cliente"
+          allId="ALL"
+          allLabel="Todos los clientes"
+          options={clientOptions}
+          selectedId={clientId}
+          onSelectedIdChange={(id) => { setClientId(id); setPage(1); }}
+        />
+        <FilterCombobox
+          key={`responsible-${filterResetVersion}`}
+          label="Filtrar por responsable"
+          allId="ALL"
+          allLabel="Todos los responsables"
+          options={responsibleOptions}
+          selectedId={responsibleId}
+          onSelectedIdChange={(id) => { setResponsibleId(id); setPage(1); }}
+        />
         <select
           aria-label="Filtrar por etapa"
           value={stageId}
           onChange={(event) => { setStageId(event.target.value); setPage(1); }}
         >
           <option value="ALL">Todas las etapas</option>
-          {uniqueOptions("stageId", "stage").map(([id, name]) => (
-            <option key={id} value={id}>
-              {name}
+          {uniqueOptions(cases, "stageId", "stage").map((option) => (
+            <option key={option.id} value={option.id}>
+              {option.displayName}
             </option>
           ))}
         </select>
@@ -120,6 +129,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
             setResponsibleId("ALL");
             setStageId("ALL");
             setPage(1);
+            setFilterResetVersion((version) => version + 1);
           }}
         >
           Limpiar filtros
