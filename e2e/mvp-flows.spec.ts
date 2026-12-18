@@ -371,8 +371,14 @@ test("V1-01 consulta carga y exporta un CSV minimizado como Socio", async ({
   await expect(page.getByRole("cell", { name: "Abogado Ficticio A" })).toBeVisible();
   await expect(page.getByText("Próximos eventos")).toBeVisible();
   await expect(page.getByText("Sin próxima fecha")).toBeVisible();
+  const reportResponsible = page.getByRole("combobox", {
+    name: "Responsable",
+  });
+  await reportResponsible.fill("abogado ficticio a");
+  await reportResponsible.press("Enter");
   await page.getByRole("combobox", { name: "Etapa", exact: true }).selectOption({ label: "Ingreso" });
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
+  await expect(page).toHaveURL(/responsable=10000000-0000-4000-8000-000000000202/);
   await expect(page).toHaveURL(/etapa=Ingreso/);
   await expect(page.getByRole("heading", { name: "Casos por etapa" })).toBeVisible();
   const downloadPromise = page.waitForEvent("download");
@@ -540,12 +546,16 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
 
 test("P3 combina filtros y oculta casos no disponibles", async ({ page }) => {
   await page.goto("/casos");
-  await page
-    .getByLabel("Filtrar por cliente")
-    .selectOption({ label: "Cliente Ficticio 01" });
-  await page
-    .getByLabel("Filtrar por responsable")
-    .selectOption({ label: "Abogado Ficticio A" });
+  const clientFilter = page.getByRole("combobox", {
+    name: "Filtrar por cliente",
+  });
+  await clientFilter.fill("cliente ficticio 01");
+  await clientFilter.press("Enter");
+  const responsibleFilter = page.getByRole("combobox", {
+    name: "Filtrar por responsable",
+  });
+  await responsibleFilter.fill("abogado ficticio a");
+  await responsibleFilter.press("Enter");
   await page.getByLabel("Filtrar por etapa").selectOption({ label: "Ingreso" });
   await expect(
     page.getByText("CASO-FICTICIO-001", { exact: true }),
@@ -553,10 +563,56 @@ test("P3 combina filtros y oculta casos no disponibles", async ({ page }) => {
   await page.getByPlaceholder(/Buscar por código/).fill("sin coincidencia");
   await expect(page.getByText("No se encontraron casos")).toBeVisible();
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
-  await expect(page.getByLabel("Filtrar por cliente")).toHaveValue("ALL");
+  await expect(clientFilter).toHaveValue("Todos los clientes");
   await page.goto("/casos/CASO-NO-DISPONIBLE");
   await expect(page.getByText("Caso no disponible")).toBeVisible();
   await expect(page.getByText(/no pertenece al estudio/)).toBeVisible();
+});
+
+test("P3 mantiene los filtros tipeables dentro del viewport móvil", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/casos");
+
+  const clientFilter = page.getByRole("combobox", {
+    name: "Filtrar por cliente",
+  });
+  await clientFilter.fill("cliente ficticio a-200");
+  const casesDropdown = page.locator(".filter-combobox-dropdown");
+  await expect(casesDropdown).toBeVisible();
+  await expect
+    .poll(() =>
+      casesDropdown.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= window.innerWidth;
+      }),
+    )
+    .toBe(true);
+  await clientFilter.press("Escape");
+
+  await page.goto("/reportes");
+  const reportResponsible = page.getByRole("combobox", {
+    name: "Responsable",
+  });
+  await reportResponsible.fill("abogado ficticio a");
+  const reportDropdown = page.locator(".filter-combobox-dropdown");
+  await expect(reportDropdown).toBeVisible();
+  await expect
+    .poll(() =>
+      reportDropdown.evaluate((element) => {
+        const bounds = element.getBoundingClientRect();
+        return bounds.left >= 0 && bounds.right <= window.innerWidth;
+      }),
+    )
+    .toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth,
+      ),
+    )
+    .toBe(true);
 });
 
 test("P2 filtra clientes y mantiene el combobox dentro del formulario móvil", async ({

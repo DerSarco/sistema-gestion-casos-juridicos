@@ -1,6 +1,6 @@
-import Link from "next/link";
 import type { CountRow, ReportFilters, ReportSummary } from "@/modules/reports/domain/report";
 import { PageHeading } from "./page-heading";
+import { ReportFiltersForm } from "./report-filters-form";
 
 export function ReportsScreen({
   summary,
@@ -48,13 +48,11 @@ export function ReportsScreen({
           exportación queda auditada.
         </span>
       </aside>
-      <form className="report-filters card" method="get">
-        <label><span>Responsable</span><select name="responsable" defaultValue={filters.responsibleId ?? ""}><option value="">Todos</option>{summary.filterOptions.responsible.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-        <label><span>Etapa</span><select name="etapa" defaultValue={filters.stage ?? ""}><option value="">Todas</option>{summary.filterOptions.stage.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-        <label><span>Estado</span><select name="estado" defaultValue={filters.status ?? ""}><option value="">Todos</option>{summary.filterOptions.status.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
-        <button className="button button-primary" type="submit">Aplicar filtros</button>
-        <Link className="text-action" href="/reportes">Limpiar</Link>
-      </form>
+      <ReportFiltersForm
+        key={`${filters.responsibleId ?? ""}-${filters.stage ?? ""}-${filters.status ?? ""}`}
+        options={summary.filterOptions}
+        filters={filters}
+      />
       <section className="report-metrics" aria-label="Resumen de casos">
         <article className="card report-metric">
           <span>Total</span>
