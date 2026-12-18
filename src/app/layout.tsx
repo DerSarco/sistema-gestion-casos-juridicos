@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { SessionStoreProvider } from "@/components/session-store";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
-      <body><SessionStoreProvider>{children}</SessionStoreProvider></body>
+      <body>{children}</body>
     </html>
   );
 }
