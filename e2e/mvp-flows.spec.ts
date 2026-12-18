@@ -587,7 +587,9 @@ test("P3 combina filtros y oculta casos no disponibles", async ({ page }) => {
   await page.getByPlaceholder(/Buscar por código/).fill("sin coincidencia");
   await expect(page.getByText("No se encontraron casos")).toBeVisible();
   await page.getByRole("button", { name: "Limpiar filtros" }).click();
-  await expect(clientFilter).toHaveValue("Todos los clientes");
+  await expect(clientFilter).toHaveValue("");
+  await expect(clientFilter).toHaveAttribute("placeholder", "Buscar cliente…");
+  await expect(clientFilter).toHaveAttribute("title", "Buscar cliente…");
   await page.goto("/casos/CASO-NO-DISPONIBLE");
   await expect(page.getByText("Caso no disponible")).toBeVisible();
   await expect(page.getByText(/no pertenece al estudio/)).toBeVisible();
@@ -619,6 +621,15 @@ test("P3 mantiene los filtros tipeables dentro del viewport móvil", async ({
   const reportResponsible = page.getByRole("combobox", {
     name: "Responsable",
   });
+  await expect(reportResponsible).toHaveValue("");
+  await expect(reportResponsible).toHaveAttribute(
+    "placeholder",
+    "Buscar responsable…",
+  );
+  await expect(reportResponsible).toHaveAttribute(
+    "title",
+    "Buscar responsable…",
+  );
   await reportResponsible.fill("abogado ficticio a");
   const reportDropdown = page.locator(".filter-combobox-dropdown");
   await expect(reportDropdown).toBeVisible();
