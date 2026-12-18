@@ -168,9 +168,10 @@ tbody tr:hover { background: #f8fafc; }
 .notice.compact { padding: .75rem .9rem; }
 .report-notice { margin-bottom: 1.25rem; }
 .report-filters { display: grid; grid-template-columns: repeat(3, minmax(140px, 1fr)) auto auto; align-items: end; gap: .8rem; padding: 1rem; margin-bottom: 1.25rem; }
-.report-filters label { display: grid; gap: .35rem; }
-.report-filters label span { color: var(--muted); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
-.report-filters select { min-height: 42px; padding: 0 .7rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+.report-filters label, .report-filters .filter-combobox { display: grid; grid-template-rows: auto 44px; gap: .35rem; }
+.report-filters label span, .report-filters .filter-combobox-label { margin: 0; color: var(--muted); font-size: .72rem; font-weight: 800; line-height: 1rem; text-transform: uppercase; }
+.report-filters select, .report-filters .filter-combobox input:not([type="hidden"]) { width: 100%; height: 44px; min-height: 44px; padding: 0 .8rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--ink); line-height: 1.2; }
+.report-filters .filter-combobox input:not([type="hidden"]) { padding-right: 2.75rem; }
 .report-filters .text-action { align-self: center; padding: .5rem; }
 .report-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.25rem; }
 .report-metric { display: grid; gap: .35rem; padding: 1.25rem; }
