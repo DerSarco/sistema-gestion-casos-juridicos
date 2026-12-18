@@ -476,15 +476,22 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
   );
   await page
     .getByLabel(/Materia laboral/)
-    .selectOption({ label: "Despido ficticio" });
+    .selectOption({ label: "Despido" });
   await page.getByLabel(/Empleador o contraparte/).fill("Empresa Ficticia SpA");
   await page.getByLabel(/Inicio de relación laboral/).fill("2025-01-10");
   await page.getByLabel(/Fecha de despido/).fill("2026-10-10");
   await page.getByLabel(/^Etapa/).selectOption({ label: "Ingreso" });
   await page.getByLabel(/^Título/).fill("x");
-  await page
-    .getByLabel(/Responsable principal/)
-    .selectOption({ label: "Abogado Ficticio A" });
+  const responsibleCombobox = page.getByRole("combobox", {
+    name: /Responsable principal/,
+  });
+  await responsibleCombobox.fill("abogado ficticio a");
+  await expect(
+    page
+      .locator(".responsible-dropdown")
+      .getByRole("option", { name: "Abogado Ficticio A", exact: true }),
+  ).toBeVisible();
+  await responsibleCombobox.press("Enter");
   const participantCombobox = page.getByRole("combobox", {
     name: "Buscar participante de apoyo",
   });
@@ -501,7 +508,10 @@ test("P2 crea, edita y archiva un caso persistente", async ({ page }) => {
   );
   await expect(page.getByLabel(/Materia laboral/)).not.toHaveValue("");
   await expect(page.getByLabel(/^Etapa/)).not.toHaveValue("");
-  await expect(page.getByLabel(/Responsable principal/)).toHaveValue("10000000-0000-4000-8000-000000000202");
+  await expect(responsibleCombobox).toHaveValue("Abogado Ficticio A");
+  await expect(page.locator('input[name="responsibleId"]')).toHaveValue(
+    "10000000-0000-4000-8000-000000000202",
+  );
   await expect(page.locator('input[name="participantIds"]')).toHaveValue(
     "10000000-0000-4000-8000-000000000201",
   );
@@ -572,7 +582,28 @@ test("P2 filtra clientes y mantiene el combobox dentro del formulario móvil", a
   const participantCombobox = page.getByRole("combobox", {
     name: "Buscar participante de apoyo",
   });
+  const responsibleCombobox = page.getByRole("combobox", {
+    name: /Responsable principal/,
+  });
+  await responsibleCombobox.fill("abogado ficticio a");
+  await responsibleCombobox.press("Enter");
   await participantCombobox.fill("socio ficticio a");
+  const participantDropdown = page.locator(".participant-dropdown");
+  await expect(participantDropdown).toBeVisible();
+  await expect
+    .poll(() =>
+      participantDropdown.evaluate((element) => {
+        const dropdown = element.getBoundingClientRect();
+        const field = element.parentElement?.getBoundingClientRect();
+        return Boolean(
+          field &&
+            dropdown.left >= field.left - 1 &&
+            dropdown.right <= field.right + 1 &&
+            dropdown.height <= 330,
+        );
+      }),
+    )
+    .toBe(true);
   await participantCombobox.press("Enter");
   await expect(
     page.getByRole("list", { name: "Participantes seleccionados" }),

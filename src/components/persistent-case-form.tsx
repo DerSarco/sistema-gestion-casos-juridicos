@@ -6,6 +6,7 @@ import type { PersistentCase } from "@/modules/cases/domain/persistent-case";
 import { ClientCombobox } from "./client-combobox";
 import { PageHeading } from "./page-heading";
 import { ParticipantMultiselect } from "./participant-multiselect";
+import { ResponsibleCombobox } from "./responsible-combobox";
 
 type Option = {
   id: string;
@@ -223,29 +224,20 @@ export function PersistentCaseForm({
           </span>
           <input name="title" defaultValue={value("title", current?.title)} />
         </label>
-        <label className="field">
-          <span>
-            Responsable principal <b>*</b>
-          </span>
-          <select
-            name="responsibleId"
-            value={responsibleId}
-            onChange={(event) => {
-              const nextResponsibleId = event.target.value;
-              setResponsibleId(nextResponsibleId);
-              setParticipantIds((currentIds) =>
-                currentIds.filter((id) => id !== nextResponsibleId),
-              );
-            }}
-          >
-            <option value="">Seleccionar responsable…</option>
-            {responsibleUsers.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.displayName}
-              </option>
-            ))}
-          </select>
-        </label>
+        <ResponsibleCombobox
+          options={responsibleUsers.map((item) => ({
+            id: item.id,
+            displayName: item.displayName ?? "Usuario sin nombre",
+          }))}
+          selectedId={responsibleId}
+          onSelectedIdChange={(nextResponsibleId) => {
+            setResponsibleId(nextResponsibleId);
+            setParticipantIds((currentIds) =>
+              currentIds.filter((id) => id !== nextResponsibleId),
+            );
+          }}
+          error={state.errors?.responsibleId}
+        />
         {canDistribute ? (
           <fieldset className="form-section">
             <legend>Participantes de apoyo</legend>
