@@ -52,6 +52,32 @@ test("MVP-01 valida acceso de demostración y navega", async ({ page }) => {
   await expect(page).toHaveURL(/\/casos$/);
 });
 
+test("AUTH-00 no publica registros heredados antes de autenticar", async ({
+  page,
+}) => {
+  const scriptBodies: Promise<string>[] = [];
+  page.on("response", (response) => {
+    if (response.request().resourceType() === "script")
+      scriptBodies.push(response.text());
+  });
+
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+
+  const publicJavascript = (await Promise.all(scriptBodies)).join("\n");
+  for (const forbiddenValue of [
+    "Demanda ordinaria de cumplimiento de contrato",
+    "cliente01@ejemplo.cl",
+    "C-4821-2026",
+    "Abogado A cambió la etapa",
+  ]) {
+    expect(publicJavascript).not.toContain(forbiddenValue);
+  }
+
+  await page.goto("/casos");
+  await expect(page).toHaveURL(/\/$/);
+});
+
 test("AUTH-01 protege rutas y elimina la sesión al cerrar", async ({ page }) => {
   await page.goto("/casos");
   await expect(page).toHaveURL(/\/$/);
