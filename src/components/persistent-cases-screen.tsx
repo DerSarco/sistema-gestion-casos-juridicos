@@ -80,6 +80,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
           label="Filtrar por cliente"
           allId="ALL"
           allLabel="Todos los clientes"
+          placeholder="Buscar cliente…"
           options={clientOptions}
           selectedId={clientId}
           onSelectedIdChange={(id) => { setClientId(id); setPage(1); }}
@@ -89,6 +90,7 @@ export function PersistentCasesScreen({ cases }: { cases: PersistentCase[] }) {
           label="Filtrar por responsable"
           allId="ALL"
           allLabel="Todos los responsables"
+          placeholder="Buscar responsable…"
           options={responsibleOptions}
           selectedId={responsibleId}
           onSelectedIdChange={(id) => { setResponsibleId(id); setPage(1); }}
