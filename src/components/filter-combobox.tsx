@@ -18,6 +18,7 @@ export function FilterCombobox({
   onSelectedIdChange,
   name,
   showLabel = false,
+  placeholder,
 }: {
   label: string;
   allId: string;
@@ -27,6 +28,7 @@ export function FilterCombobox({
   onSelectedIdChange: (id: string) => void;
   name?: string;
   showLabel?: boolean;
+  placeholder: string;
 }) {
   const generatedId = useId();
   const inputId = `filter-combobox-${generatedId}`;
@@ -42,10 +44,11 @@ export function FilterCombobox({
   const selectedName =
     availableOptions.find((option) => option.id === selectedId)?.displayName ??
     allLabel;
-  const [query, setQuery] = useState(selectedName);
+  const selectedQuery = selectedId === allId ? "" : selectedName;
+  const [query, setQuery] = useState(selectedQuery);
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const editOrigin = useRef({ id: selectedId, query: selectedName });
+  const editOrigin = useRef({ id: selectedId, query: selectedQuery });
   const visibleOptions = useMemo(
     () =>
       filterSearchableOptions(availableOptions, query, visibleOptionLimit),
@@ -59,10 +62,11 @@ export function FilterCombobox({
 
   function selectOption(option: SearchableOption) {
     onSelectedIdChange(option.id);
-    setQuery(option.displayName);
+    const nextQuery = option.id === allId ? "" : option.displayName;
+    setQuery(nextQuery);
     setOpen(false);
     setActiveIndex(0);
-    editOrigin.current = { id: option.id, query: option.displayName };
+    editOrigin.current = { id: option.id, query: nextQuery };
   }
 
   function restoreSelection() {
@@ -98,9 +102,11 @@ export function FilterCombobox({
               : undefined
           }
           autoComplete="off"
+          placeholder={placeholder}
+          title={placeholder}
           value={query}
           onFocus={(event) => {
-            editOrigin.current = { id: selectedId, query: selectedName };
+            editOrigin.current = { id: selectedId, query: selectedQuery };
             setOpen(true);
             setActiveIndex(0);
             event.currentTarget.select();

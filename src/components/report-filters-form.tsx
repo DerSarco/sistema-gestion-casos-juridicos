@@ -25,6 +25,7 @@ export function ReportFiltersForm({
         label="Responsable"
         allId=""
         allLabel="Todos los responsables"
+        placeholder="Buscar responsable…"
         options={options.responsible.map((option) => ({
           id: option.value,
           displayName: option.label,
