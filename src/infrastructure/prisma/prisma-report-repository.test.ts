@@ -20,6 +20,13 @@ const record = {
   relevantDates: [{ title: "Audiencia ficticia", occursAt: new Date("2026-12-01T12:00:00.000Z"), responsible: { displayName: "Socio Ficticio A" } }],
 };
 
+const draftingRecord = {
+  ...record,
+  id: "10000000-0000-4000-8000-000000000402",
+  internalCode: "CASO-FICTICIO-002",
+  stage: { name: "Redacción" },
+};
+
 function repository() {
   const findMany = vi.fn().mockResolvedValue([record]);
   const create = vi.fn().mockResolvedValue({});
@@ -90,6 +97,22 @@ describe("PrismaReportRepository", () => {
         studyId,
         actorId,
         action: "CASE_REPORT_EXPORTED",
+        protectedValue: { format: "CSV", rowCount: 1 },
+      }),
+    });
+  });
+
+  it("aplica a la exportación los mismos filtros del reporte visible", async () => {
+    const context = repository();
+    context.findMany.mockResolvedValue([record, draftingRecord]);
+    const rows = await context.repository.exportRows(actorId, {
+      stage: "Ingreso",
+    });
+    expect(rows.map((row) => row.internalCode)).toEqual([
+      "CASO-FICTICIO-001",
+    ]);
+    expect(context.create).toHaveBeenCalledWith({
+      data: expect.objectContaining({
         protectedValue: { format: "CSV", rowCount: 1 },
       }),
     });

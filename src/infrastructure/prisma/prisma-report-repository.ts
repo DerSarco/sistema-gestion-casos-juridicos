@@ -53,6 +53,16 @@ function countBy(
     );
 }
 
+function filterRecords(records: ReportRecord[], filters: ReportFilters) {
+  return records.filter(
+    (record) =>
+      (!filters.responsibleId ||
+        record.participations[0]?.participantId === filters.responsibleId) &&
+      (!filters.stage || record.stage.name === filters.stage) &&
+      (!filters.status || record.businessStatus.name === filters.status),
+  );
+}
+
 export class PrismaReportRepository {
   constructor(
     private readonly database: Database,
@@ -80,11 +90,7 @@ export class PrismaReportRepository {
       stage: [...new Set(records.map((record) => record.stage.name))].sort((left, right) => left.localeCompare(right, "es-CL")).map((value) => ({ value, label: value })),
       status: [...new Set(records.map((record) => record.businessStatus.name))].sort((left, right) => left.localeCompare(right, "es-CL")).map((value) => ({ value, label: value })),
     };
-    const filtered = records.filter((record) =>
-      (!filters.responsibleId || record.participations[0]?.participantId === filters.responsibleId) &&
-      (!filters.stage || record.stage.name === filters.stage) &&
-      (!filters.status || record.businessStatus.name === filters.status),
-    );
+    const filtered = filterRecords(records, filters);
     const workload = new Map<string, WorkloadRow>();
     for (const record of filtered) {
       const primary = record.participations[0];
@@ -128,8 +134,11 @@ export class PrismaReportRepository {
     };
   }
 
-  async exportRows(actorId: string): Promise<ExportCaseRow[]> {
-    const records = await this.findScopedCases();
+  async exportRows(
+    actorId: string,
+    filters: ReportFilters = {},
+  ): Promise<ExportCaseRow[]> {
+    const records = filterRecords(await this.findScopedCases(), filters);
     const rows = records.map((record) => ({
       internalCode: record.internalCode,
       matter: record.matter.name,
