@@ -99,11 +99,15 @@ h2 { font-size: 1.1rem; }
 .text-action, .table-link { color: var(--teal); font-weight: 750; }
 .table-link { display: inline-flex; align-items: center; white-space: nowrap; }
 
-.filters { display: grid; grid-template-columns: minmax(260px, 1fr) repeat(3, minmax(150px, auto)); gap: .75rem; margin-bottom: 1.25rem; }
+.filters { display: grid; grid-template-columns: minmax(260px, 1.35fr) repeat(4, minmax(150px, .65fr)); gap: .75rem; margin-bottom: 1.25rem; }
 .search-field { min-height: 44px; display: flex; align-items: center; gap: .6rem; padding: 0 .85rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: #7a8492; }
 .search-field input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--ink); }
 .search-field-wide { max-width: 620px; margin-bottom: 1.25rem; }
 .filters select { min-height: 44px; padding: 0 .8rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--ink); }
+.filter-combobox { position: relative; min-width: 0; }
+.filter-combobox input:not([type="hidden"]) { width: 100%; min-width: 0; min-height: 44px; padding: .7rem 2.75rem .7rem .8rem; border: 1px solid var(--border); border-radius: 8px; background: #fff; color: var(--ink); }
+.filter-combobox-label { display: block; margin-bottom: .35rem; color: var(--muted); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+.filter-combobox-dropdown { top: calc(100% + .25rem); max-width: 100%; }
 .table-card, .card, .form-card { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: var(--shadow); }
 .table-card { width: 100%; min-width: 0; max-width: 100%; overflow: hidden; }
 .table-scroll { width: 100%; min-width: 0; max-width: 100%; overflow-x: auto; }
