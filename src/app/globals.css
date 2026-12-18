@@ -133,8 +133,8 @@ tbody tr:hover { background: #f8fafc; }
 .field em { float: right; color: var(--muted); font-style: normal; font-weight: 400; }
 .field input, .field select, .field textarea { width: 100%; min-height: 44px; padding: .7rem .8rem; border: 1px solid #d5dae2; border-radius: 8px; background: #fff; color: var(--ink); }
 .field textarea { min-height: 96px; resize: vertical; }
-.client-combobox-field { position: relative; }
-.client-combobox-field > label { color: #293548; font-size: .78rem; font-weight: 750; letter-spacing: .02em; }
+.client-combobox-field, .responsible-combobox-field, .participant-multiselect { position: relative; min-width: 0; }
+.client-combobox-field > label, .responsible-combobox-field > label { color: #293548; font-size: .78rem; font-weight: 750; letter-spacing: .02em; }
 .client-combobox-control { position: relative; }
 .client-combobox-control input { padding-right: 2.75rem; }
 .client-combobox-clear { position: absolute; top: 50%; right: .45rem; width: 32px; height: 32px; padding: 0; transform: translateY(-50%); border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 1.35rem; line-height: 1; }
@@ -147,14 +147,13 @@ tbody tr:hover { background: #f8fafc; }
 .client-combobox-dropdown [role="option"]:hover, .client-combobox-dropdown [role="option"].is-active { background: var(--soft); color: var(--teal); }
 .client-combobox-dropdown [role="option"][aria-selected="true"] { font-weight: 800; }
 .client-combobox-dropdown p { padding: .65rem .8rem; margin: 0; border-top: 1px solid var(--border); color: var(--muted); font-size: .75rem; }
-.participant-multiselect { min-width: 0; }
 .participant-multiselect > label { color: #293548; font-size: .78rem; font-weight: 750; letter-spacing: .02em; }
 .participant-chips { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; margin: 0; list-style: none; }
 .participant-chips li { display: inline-flex; max-width: 100%; align-items: center; gap: .35rem; min-height: 34px; padding: .3rem .35rem .3rem .7rem; border: 1px solid #b9dfe2; border-radius: 999px; background: #eef9fa; color: var(--teal); font-size: .8rem; font-weight: 750; }
 .participant-chips span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .participant-chips button { flex: 0 0 auto; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--teal); font-size: 1.1rem; line-height: 1; }
 .participant-chips button:hover, .participant-chips button:focus-visible { background: #d6eef0; }
-.participant-dropdown { top: calc(100% - 1.9rem); }
+.participant-dropdown, .responsible-dropdown { top: calc(100% + .25rem); max-width: 100%; }
 .time-selectors { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: .45rem; }
 .time-selectors > span { color: var(--muted); font-weight: 800; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
